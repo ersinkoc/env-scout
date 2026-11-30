@@ -3,6 +3,7 @@ import * as browser from '../browser';
 import * as device from '../device';
 import * as network from '../network';
 import * as features from '../features';
+import { hasOwn } from '../internal/globals';
 
 export interface EnvironmentInfo {
   runtime: string;
@@ -33,6 +34,7 @@ export interface EnvironmentInfo {
 }
 
 export function getEnvironmentInfo(): EnvironmentInfo {
+  const screenSize = device.getScreenSize();
   return {
     runtime: runtime.getRuntimeEnvironment(),
     browser: browser.getBrowser(),
@@ -43,8 +45,8 @@ export function getEnvironmentInfo(): EnvironmentInfo {
       retina: device.isRetina()
     },
     screen: {
-      width: device.getScreenSize()?.width || 0,
-      height: device.getScreenSize()?.height || 0,
+      width: screenSize?.width ?? 0,
+      height: screenSize?.height ?? 0,
       orientation: device.getOrientation()
     },
     network: {
@@ -70,6 +72,9 @@ export function getEnvironmentInfo(): EnvironmentInfo {
   };
 }
 
+/**
+ * `true` when every condition holds (AND). Unknown condition names are `false`.
+ */
 export function isEnvironment(conditions: string[]): boolean {
   const conditionMap: Record<string, () => boolean> = {
     // Runtime
@@ -84,7 +89,10 @@ export function isEnvironment(conditions: string[]): boolean {
     cordova: runtime.isCordova,
     tauri: runtime.isTauri,
     'web-worker': runtime.isWebWorker,
+    'dedicated-worker': runtime.isDedicatedWorker,
+    'shared-worker': runtime.isSharedWorker,
     'service-worker': runtime.isServiceWorker,
+    'edge-runtime': runtime.isEdgeRuntime,
     
     // Browser
     chrome: browser.isChrome,
@@ -133,8 +141,9 @@ export function isEnvironment(conditions: string[]): boolean {
     bot: features.isBot
   };
   
+  // Unknown names (including inherited keys like "constructor") are never satisfied.
   return conditions.every(condition => {
-    const checkFn = conditionMap[condition.toLowerCase()];
-    return checkFn ? checkFn() : false;
+    const key = String(condition).toLowerCase();
+    return hasOwn(conditionMap, key) ? conditionMap[key]!() === true : false;
   });
 }

@@ -12,9 +12,10 @@ A comprehensive, lightweight, and zero-dependency environment detection library 
 - **Zero Dependencies** - No external dependencies, keeping your bundle size minimal
 - **TypeScript Support** - Full TypeScript support with comprehensive type definitions
 - **Tree-Shakeable** - Import only what you need
-- **Cached Results** - Automatic caching for performance optimization
+- **Never Throws** - Missing globals, partial polyfills and throwing getters are treated as "not detected"
+- **SSR Safe** - Nothing touches `window`/`navigator`/`document` at import time
 - **Comprehensive Detection** - Detect runtime, browser, OS, device, network, and features
-- **Cross-Platform** - Works in browsers, Node.js, Bun, Deno, and more
+- **Cross-Platform** - Works in browsers, workers, Node.js, Bun, Deno, Electron, React Native and edge runtimes
 
 ## Installation
 
@@ -35,7 +36,7 @@ bun add @oxog/env-scout
 ## Quick Start
 
 ```typescript
-import { isBrowser, getEnvironmentInfo, isEnvironment } from '@oxog/env-scout';
+import { isBrowser, isDarkMode, getEnvironmentInfo, isEnvironment } from '@oxog/env-scout';
 
 // Simple checks
 if (isBrowser() && isDarkMode()) {
@@ -52,7 +53,7 @@ const env = getEnvironmentInfo();
 console.log(env);
 // {
 //   runtime: 'browser',
-//   browser: { name: 'chrome', version: '120' },
+//   browser: { name: 'chrome', version: '120.0' },
 //   os: 'macos',
 //   device: { type: 'desktop', touch: true, retina: true },
 //   ...
@@ -73,12 +74,14 @@ console.log(env);
 | `isJsDom()` | Running in jsdom |
 | `isReactNative()` | Running in React Native |
 | `isCapacitor()` | Running in Capacitor |
-| `isCordova()` | Running in Cordova |
+| `isCordova()` | Running in Cordova / PhoneGap (`window.cordova` present) |
 | `isTauri()` | Running in Tauri |
 | `isWebWorker()` | Any web worker |
 | `isDedicatedWorker()` | Dedicated worker |
 | `isSharedWorker()` | Shared worker |
 | `isServiceWorker()` | Service worker |
+| `isEdgeRuntime()` | Server-side edge runtime (Vercel/Next.js Edge, Cloudflare Workers, Netlify Edge) |
+| `getRuntimeEnvironment()` | One of `'service-worker'`, `'dedicated-worker'`, `'shared-worker'`, `'web-worker'`, `'edge-runtime'`, `'tauri'`, `'capacitor'`, `'cordova'`, `'react-native'`, `'electron'`, `'jsdom'`, `'bun'`, `'deno'`, `'node'`, `'browser'`, `'unknown'` |
 
 ### Browser Detection
 
@@ -89,7 +92,7 @@ console.log(env);
 | `isSafari()` | Apple Safari browser |
 | `isEdge()` | Microsoft Edge browser |
 | `isOpera()` | Opera browser |
-| `getBrowser()` | Returns `{ name: string, version: string }` |
+| `getBrowser()` | Returns `{ name, version }` (`version` is `major.minor`, e.g. `'120.0'`), or `null` when there is no `navigator` |
 | `isHeadlessBrowser()` | Detect headless browsers |
 
 ### Operating System Detection
@@ -101,14 +104,16 @@ console.log(env);
 | `isLinux()` | Linux operating system |
 | `isIos()` | iOS operating system |
 | `isAndroid()` | Android operating system |
-| `getOS()` | Returns OS name as string |
+| `getOS()` | `'windows' \| 'macos' \| 'ios' \| 'android' \| 'linux' \| 'unknown'` |
+
+In browsers the OS comes from `navigator`; on server runtimes without a DOM (Node.js, Bun, Deno, Electron main) it comes from `process.platform` / `Deno.build.os`.
 
 ### Device Detection
 
 | Function | Description |
 |----------|-------------|
-| `isMobile()` | Mobile device |
-| `isTablet()` | Tablet device |
+| `isMobile()` | Phone (Android tablets and iPads count as tablets) |
+| `isTablet()` | Tablet device (iPad, iPadOS desktop mode, Android without `Mobile`) |
 | `isDesktop()` | Desktop device |
 | `isTouchDevice()` | Has touch support |
 | `isRetina()` | High DPI display |
@@ -166,9 +171,9 @@ console.log(env);
 | `isPWA()` | Progressive Web App |
 | `isStandalone()` | PWA standalone mode |
 | `isIframe()` | Running in iframe |
-| `isLocalhost()` | Local development |
-| `isDevelopment()` | Development environment |
-| `isProduction()` | Production environment |
+| `isLocalhost()` | `localhost`, `*.localhost`, loopback, `[::1]` or a private IPv4 address |
+| `isDevelopment()` | `NODE_ENV` is `development`/`dev`, or the page is on localhost (and `NODE_ENV` is not production) |
+| `isProduction()` | `NODE_ENV` is `production`/`prod` (works with bundlers that inline `process.env.NODE_ENV`) |
 
 ### Utility Functions
 
@@ -192,7 +197,9 @@ const info = getEnvironmentInfo();
 
 #### `isEnvironment(conditions: string[])`
 
-Check multiple conditions at once (AND logic):
+Check multiple conditions at once (AND logic). Unknown condition names are `false`.
+
+Conditions: `browser`, `node`, `bun`, `deno`, `electron`, `jsdom`, `react-native`, `capacitor`, `cordova`, `tauri`, `web-worker`, `dedicated-worker`, `shared-worker`, `service-worker`, `edge-runtime`, `chrome`, `firefox`, `safari`, `edge`, `opera`, `headless`, `macos`, `windows`, `linux`, `ios`, `android`, `mobile`, `tablet`, `desktop`, `touch`, `retina`, `small-screen`, `medium-screen`, `large-screen`, `dark-mode`, `light-mode`, `online`, `offline`, `slow-connection`, `https`, `webgl`, `webgl2`, `canvas`, `webassembly`, `pwa`, `standalone`, `iframe`, `localhost`, `development`, `production`, `bot`.
 
 ```typescript
 // Check if mobile Safari on iOS
@@ -299,7 +306,7 @@ function trackUser() {
 You can also use env-scout directly in the browser:
 
 ```html
-<script src="https://unpkg.com/@oxog/env-scout/dist/index.js"></script>
+<script src="https://unpkg.com/@oxog/env-scout@1/dist/index.global.js"></script>
 <script>
   const { isBrowser, getEnvironmentInfo } = window.EnvScout;
   
@@ -321,12 +328,15 @@ import { isMobile } from '@oxog/env-scout';
 import { isMobile, isTablet, isDesktop } from '@oxog/env-scout/device';
 ```
 
+Subpath entry points: `@oxog/env-scout/runtime`, `/browser`, `/device`, `/network`, `/features` and `/utils`. They share code with the root entry, so `import { isMobile } from '@oxog/env-scout'` and `from '@oxog/env-scout/device'` are the same function.
+
 ## Performance Considerations
 
-- Detection results are cached automatically for 60 seconds to improve performance
-- Functions use lazy evaluation where possible
-- Feature detection is preferred over user agent parsing
-- No external dependencies means faster load times
+- Detectors read the environment on every call, so values that change at runtime (online status, color scheme, viewport size, orientation) are always current. Cache them yourself if you call them in a hot loop.
+- WebGL, WebGL2 and 2D canvas support are probed once per `document` and cached; probe WebGL contexts are released immediately, so repeated `getEnvironmentInfo()` calls do not use up the browser's WebGL context limit.
+- Detection has no side effects: no network requests, storage access or permission prompts.
+- User-agent parsing uses linear-time regular expressions only (safe on arbitrarily long user-agent strings).
+- No external dependencies
 
 ## TypeScript Support
 
@@ -407,124 +417,6 @@ Then open `http://localhost:8000` in your browser.
 The website is automatically deployed to GitHub Pages from the `main` branch.
 
 **Domain**: env-scout.oxog.dev
-
----
-
-## Recent Updates
-
-### Version 1.0.1 (December 15, 2025)
-
-- ✅ Fixed 7 critical bugs in runtime detection
-- ✅ Enhanced type safety with optional chaining
-- ✅ Improved error handling for edge cases
-- ✅ Replaced deprecated APIs
-- ✅ Added comprehensive test suite
-- ✅ Created modern website
-
-### What's Fixed
-
-- `isNode()` - Added optional chaining for process.versions
-- `isBun()` - Simplified optional chaining pattern
-- `isDeno()` - Simplified optional chaining pattern
-- `isElectron()` - Added optional chaining for process.versions
-- `isSharedWorker()` - Added self null check
-- `isServiceWorker()` - Added self null check
-- `isCordova()` - Replaced deprecated document.URL
-
----
-
-**Made with ❤️ by Ersin Koç**
-
-## 🚀 GitHub Actions - Automatic Deployment
-
-Your project now includes **GitHub Actions** for automatic deployment!
-
-### Workflows Included
-
-1. **Deploy Website** (`.github/workflows/deploy.yml`)
-   - Automatically deploys website to GitHub Pages
-   - Runs on every push to main/master branch
-   - Custom domain: env-scout.oxog.dev
-
-2. **CI Pipeline** (`.github/workflows/ci.yml`)
-   - Runs TypeScript checks
-   - Builds the library
-   - Uploads build artifacts
-
-### Quick Setup
-
-1. **Enable GitHub Pages:**
-   - Go to repository Settings → Pages
-   - Source: **GitHub Actions**
-   - Custom domain: `env-scout.oxog.dev`
-
-2. **Configure DNS:**
-   ```
-   Type: CNAME
-   Name: env-scout
-   Value: ersinkoc.github.io
-   ```
-
-3. **Push to main:**
-```bash
-git add .
-git commit -m "Add GitHub Actions deployment"
-git push origin main
-```
-
-### Website URL
-**🌐 https://env-scout.oxog.dev**
-
-### Actions Dashboard
-Monitor deployments at: https://github.com/ersinkoc/env-scout/actions
-
----
-
-## 📋 Complete File Structure
-
-```
-env-scout/
-├── .github/
-│   └── workflows/
-│       ├── deploy.yml    # GitHub Pages deployment
-│       └── ci.yml        # Continuous integration
-├── website/              # Website files
-│   ├── index.html        # Main page
-│   ├── 404.html          # 404 page
-│   ├── CNAME            # Custom domain
-│   ├── .nojekyll        # GitHub Pages config
-│   └── README.md        # Website docs
-├── src/                 # Source code
-│   └── runtime/         # Runtime detection
-├── tests/              # Test files
-├── dist/               # Built files
-├── package.json        # v1.0.1
-├── CHANGELOG.md        # Release notes
-├── README.md           # This file
-├── BUG_FIX_REPORT.md   # Bug analysis
-├── SUMMARY.md          # Executive summary
-├── DEPLOYMENT_GUIDE.md # Deployment instructions
-└── GITHUB_PAGES_SETUP.md # GitHub Pages guide
-```
-
----
-
-## 🎉 Version 1.0.1 Release Notes
-
-### What's Fixed
-- ✅ 7 critical bugs in runtime detection
-- ✅ Enhanced type safety with optional chaining
-- ✅ Improved error handling for edge cases
-- ✅ Replaced deprecated APIs
-- ✅ Added comprehensive test suite
-- ✅ Launched modern website
-- ✅ Added GitHub Actions deployment
-
-### New Features
-- 🌐 Modern responsive website
-- ⚡ GitHub Actions CI/CD
-- 📝 Complete documentation
-- 🔧 Automated deployment
 
 ---
 

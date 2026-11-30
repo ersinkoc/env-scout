@@ -1,98 +1,132 @@
-declare global {
-  interface Window {
-    Deno?: any;
-    Bun?: any;
-    cordova?: any;
-    Capacitor?: any;
-    __TAURI__?: any;
-    ReactNativeWebView?: any;
-  }
+import {
+  asObject,
+  getDocument,
+  getGlobal,
+  getNavigator,
+  getProcess,
+  getWindow,
+  readProp,
+  readString,
+  safely
+} from '../internal/globals';
+
+function processVersion(name: string): string {
+  return safely(() => readString(asObject(getProcess()?.versions), name), '');
 }
 
-declare var Deno: any;
-declare var Bun: any;
+function navigatorUserAgent(): string {
+  // Prefer `window.navigator`: SSR shims and test setups often stub `window` only.
+  const nav = asObject(readProp(getWindow(), 'navigator')) ?? getNavigator();
+  return readString(nav, 'userAgent');
+}
 
 export function isBrowser(): boolean {
-  return typeof window !== 'undefined' && typeof window.document !== 'undefined' && !isJsDom();
+  return safely(() => {
+    const win = getWindow();
+    return win !== undefined && asObject(win.document) !== undefined && !isJsDom();
+  }, false);
 }
 
 export function isNode(): boolean {
-  return typeof process !== 'undefined' &&
-         process.versions?.node != null &&
-         !isBun() &&
-         !isDeno();
+  return processVersion('node') !== '' && !isBun() && !isDeno();
 }
 
 export function isBun(): boolean {
-  return typeof globalThis !== 'undefined' &&
-         globalThis.Bun?.version != null;
+  return safely(() => {
+    const bun = asObject(getGlobal('Bun'));
+    return bun !== undefined && bun.version != null;
+  }, false);
 }
 
 export function isDeno(): boolean {
-  return typeof globalThis !== 'undefined' &&
-         globalThis.Deno?.version != null;
+  return safely(() => {
+    const deno = asObject(getGlobal('Deno'));
+    return deno !== undefined && deno.version != null;
+  }, false);
 }
 
+/**
+ * Electron main or renderer process. Renderers with `contextIsolation` (the
+ * default) have no `process`, so the `Electron/` user-agent token is checked too.
+ */
 export function isElectron(): boolean {
-  return typeof process !== 'undefined' &&
-         process.versions?.electron != null;
+  return processVersion('electron') !== '' || /\bElectron\//.test(navigatorUserAgent());
 }
 
 export function isJsDom(): boolean {
-  return typeof window !== 'undefined' && 
-         window.navigator?.userAgent?.includes('jsdom') === true;
+  return getWindow() !== undefined && navigatorUserAgent().includes('jsdom');
 }
 
 export function isReactNative(): boolean {
-  return typeof window !== 'undefined' && 
-         (window.ReactNativeWebView != null || 
-          (typeof navigator !== 'undefined' && navigator.product === 'ReactNative'));
+  return safely(() => {
+    const win = getWindow();
+    if (win === undefined) return false;
+    if (win.ReactNativeWebView != null) return true;
+    return readString(asObject(win.navigator) ?? getNavigator(), 'product') === 'ReactNative';
+  }, false);
 }
 
 export function isCapacitor(): boolean {
-  return typeof window !== 'undefined' && 
-         window.Capacitor != null;
+  return safely(() => getWindow()?.Capacitor != null, false);
 }
 
+/**
+ * Cordova / PhoneGap app. Requires the `cordova` (or `phonegap`) global that
+ * cordova.js installs; a non-http(s) page URL alone (file://, about:blank,
+ * Electron, browser extensions) is not a Cordova signal.
+ */
 export function isCordova(): boolean {
-  if (typeof window === 'undefined') return false;
-
-  return window.cordova != null ||
-         (typeof document !== 'undefined' &&
-          document.documentURI != null &&
-          document.documentURI.indexOf('http://') === -1 &&
-          document.documentURI.indexOf('https://') === -1);
+  return safely(() => {
+    const win = getWindow();
+    if (win === undefined) return false;
+    return win.cordova != null || win.phonegap != null || win.PhoneGap != null;
+  }, false);
 }
 
 export function isTauri(): boolean {
-  return typeof window !== 'undefined' && 
-         window.__TAURI__ != null;
+  return safely(() => {
+    const win = getWindow();
+    return win !== undefined && (win.__TAURI__ != null || win.__TAURI_INTERNALS__ != null);
+  }, false);
 }
 
 export function isWebWorker(): boolean {
-  return typeof self !== 'undefined' && 
-         typeof importScripts === 'function' &&
-         (typeof navigator === 'undefined' || navigator.userAgent?.includes('jsdom') !== true);
+  return (
+    getGlobal('self') !== undefined &&
+    typeof getGlobal('importScripts') === 'function' &&
+    !readString(getNavigator(), 'userAgent').includes('jsdom')
+  );
+}
+
+function selfIsInstanceOf(scopeName: string): boolean {
+  return safely(() => {
+    const scope = getGlobal(scopeName);
+    const self = getGlobal('self');
+    return typeof scope === 'function' && self != null && self instanceof scope;
+  }, false);
 }
 
 export function isDedicatedWorker(): boolean {
-  return isWebWorker() && 
-         typeof DedicatedWorkerGlobalScope !== 'undefined' &&
-         self instanceof DedicatedWorkerGlobalScope;
+  return isWebWorker() && selfIsInstanceOf('DedicatedWorkerGlobalScope');
 }
 
 export function isSharedWorker(): boolean {
-  return isWebWorker() &&
-         typeof SharedWorkerGlobalScope !== 'undefined' &&
-         typeof self !== 'undefined' &&
-         self instanceof SharedWorkerGlobalScope;
+  return isWebWorker() && selfIsInstanceOf('SharedWorkerGlobalScope');
 }
 
 export function isServiceWorker(): boolean {
-  return isWebWorker() &&
-         typeof ServiceWorkerGlobalScope !== 'undefined' &&
-         typeof self !== 'undefined' &&
-         self instanceof ServiceWorkerGlobalScope;
+  return isWebWorker() && selfIsInstanceOf('ServiceWorkerGlobalScope');
+}
+
+/**
+ * Server-side edge runtimes: Vercel / Next.js Edge Runtime (`EdgeRuntime`
+ * global), Cloudflare Workers (`navigator.userAgent === 'Cloudflare-Workers'`)
+ * and Netlify Edge Functions (`Netlify` global).
+ */
+export function isEdgeRuntime(): boolean {
+  if (typeof getGlobal('EdgeRuntime') === 'string') return true;
+  if (readString(getNavigator(), 'userAgent') === 'Cloudflare-Workers') return true;
+  return asObject(getGlobal('Netlify')) !== undefined && getDocument() === undefined;
 }
 
 export function getRuntimeEnvironment(): string {
@@ -100,6 +134,7 @@ export function getRuntimeEnvironment(): string {
   if (isDedicatedWorker()) return 'dedicated-worker';
   if (isSharedWorker()) return 'shared-worker';
   if (isWebWorker()) return 'web-worker';
+  if (isEdgeRuntime()) return 'edge-runtime';
   if (isTauri()) return 'tauri';
   if (isCapacitor()) return 'capacitor';
   if (isCordova()) return 'cordova';

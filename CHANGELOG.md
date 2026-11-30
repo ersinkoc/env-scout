@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-30
+
+### Fixed
+- Detectors no longer throw when a global is missing, is a partial shim, or has a getter that throws. In 1.0.1 `isMobile()`, `isTouchDevice()`, `isStandalone()` and `isPWA()` threw `TypeError` when `window` existed without `navigator` (common SSR/test shims), `isBot()` threw when `navigator.userAgent` was absent, and any throwing `navigator`/`window`/`location` getter (sandboxes, Deno without `--location`) propagated out of every detector. All public functions now return their "not detected" value instead.
+- `isDarkMode()`, `isLightMode()`, `prefersReducedMotion()`, `isTouchDevice()`, `isRetina()`, `isStandalone()`, `isPWA()` and `isHeadlessBrowser()` returned `undefined` instead of `false` when `matchMedia`/`plugins` were unavailable (e.g. jsdom). They now always return a boolean.
+- `isCordova()` / `getRuntimeEnvironment()` reported any page whose URL was not http(s) as Cordova: a desktop browser opening a local `file://` page, `about:blank` frames, browser extensions and Electron renderers all returned `'cordova'`. Cordova is now detected from the `window.cordova` / `window.PhoneGap` globals only.
+- Electron renderers with `contextIsolation` (the default, no `process` global) are detected through the `Electron/` user-agent token.
+- `isEnvironment()` and `checkFeatureSupport()` looked names up on plain objects, so `isEnvironment(['constructor'])` returned `true`, `checkFeatureSupport(['constructor'])` returned `{ constructor: {} }` and `checkFeatureSupport(['__proto__'])` threw. Inherited names are now unknown conditions (`false`).
+- Android tablets (user agent without `Mobile`) were reported as `mobile`; they are now `tablet`. iPads in narrow windows and iPadOS 13+ in desktop mode are tablets too.
+- `getBrowser()`: Chrome and Firefox on iOS (`CriOS`, `FxiOS`) were reported as Safari; legacy EdgeHTML returned an empty version; SeaMonkey was reported as Firefox (the check looked for a misspelled "Seamonkey").
+- `isLocalhost()` (and therefore `isDevelopment()`) returned `true` for public hostnames starting with `10.` or `192.168.` (e.g. `10.example.com`). It now matches `localhost`, `*.localhost`, loopback and private IPv4 addresses (including the previously missing `172.16.0.0/12`), and `[::1]`.
+- `isProduction()` / `isDevelopment()` ignored the `process.env.NODE_ENV` value that bundlers (Vite, webpack, esbuild, Rollup) inline into browser builds, so `isProduction()` was always `false` in a production browser bundle.
+- `getOS()` (and `isLinux()`/`isMacOs()`/`isWindows()`) returned `'unknown'` on Node.js 18/20, Bun and Deno without a `navigator`, so the README example `isEnvironment(['node', 'linux'])` never matched. Server runtimes without a DOM now use `process.platform` / `Deno.build.os`.
+- `hasWebGL()`, `hasWebGL2()` and `hasCanvas()` created a new rendering context on every call (three per `getEnvironmentInfo()` call). Browsers cap live WebGL contexts and evict the oldest one, which could be the application's own. Results are now cached per `document` and probe WebGL contexts are released with `WEBGL_lose_context`.
+- The published type declarations augmented the global `Window` interface with `cordova?: any`, `Capacitor?: any`, `Deno?: any`, `Bun?: any`, etc., which conflicts with `@types/cordova` and similar packages (TS2687/TS2717 when `skipLibCheck` is off). The package no longer declares globals.
+- The README's CDN snippet (`window.EnvScout`) did not work: `dist/index.js` is CommonJS. A browser build is now published as `dist/index.global.js` (also the `unpkg`/`jsdelivr` entry).
+- The README's `@oxog/env-scout/device` import failed with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+
+### Added
+- Subpath entry points `@oxog/env-scout/runtime`, `/browser`, `/device`, `/network`, `/features`, `/utils` (sharing code with the root entry).
+- `isEdgeRuntime()` and the `'edge-runtime'` result of `getRuntimeEnvironment()` for Vercel/Next.js Edge Runtime, Cloudflare Workers and Netlify Edge Functions; `isEnvironment()` accepts `edge-runtime`, `dedicated-worker` and `shared-worker`.
+- `isTauri()` also recognises Tauri v2 (`__TAURI_INTERNALS__`); `isHTTPS()` and `isLocalhost()` work in workers (`self.location`).
+- Browser build `dist/index.global.js` exposing `window.EnvScout`.
+
+### Changed
+- `exports` now has separate ESM (`.d.mts`) and CommonJS (`.d.ts`) type declarations and exposes `./package.json`.
+- Behaviour you may notice: `getRuntimeEnvironment()` returns `'browser'` (not `'cordova'`) for non-http(s) pages without the Cordova global, `'electron'` for isolated Electron renderers, and `'edge-runtime'` on edge platforms that previously reported `'node'` or `'unknown'`; Android tablets are `'tablet'`; `getOS()` reports the host OS on server runtimes.
+- README: removed the claim that results are "cached automatically for 60 seconds" (nothing was cached). Dynamic values are read on every call; only canvas/WebGL capability probes are cached.
+- Tooling: ESLint for `src` and `tests`, typed tests, enforced coverage thresholds, deterministic runtime simulations in tests, a packed-package check (`npm run test:package`), CI on Node 18-24, and a manual npm publish workflow replacing the local `publish.sh` script.
+
 ## [1.0.1] - 2025-12-15
 
 ### Fixed
@@ -40,5 +70,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tree-shakeable architecture
 - Automatic result caching for performance
 
+[1.1.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.1.0
 [1.0.1]: https://github.com/ersinkoc/env-scout/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.0.0

@@ -1,23 +1,62 @@
+import {
+  asObject,
+  getDocument,
+  getGlobal,
+  getNavigator,
+  getPlatform,
+  getUserAgent,
+  getWindow,
+  matchesMedia,
+  readNumber,
+  readString,
+  safely
+} from '../internal/globals';
+
 interface ScreenSize {
   width: number;
   height: number;
 }
 
-export function isMobile(): boolean {
-  if (typeof window === 'undefined') return false;
+const MOBILE_UA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i;
 
-  const userAgent = navigator.userAgent || '';
-  return /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent) ||
-         (window.innerWidth <= 768 && isTouchDevice());
+function maxTouchPoints(): number {
+  const nav = getNavigator();
+  return readNumber(nav, 'maxTouchPoints') ?? readNumber(nav, 'msMaxTouchPoints') ?? 0;
+}
+
+/** Tablet user agents: iPad, Android without the "Mobile" token, and iPadOS 13+ (desktop UA + touch). */
+function isTabletUserAgent(): boolean {
+  const ua = getUserAgent();
+  return (
+    /iPad/i.test(ua) ||
+    (/Android/i.test(ua) && !/Mobile/i.test(ua)) ||
+    (getPlatform() === 'MacIntel' && maxTouchPoints() > 1)
+  );
+}
+
+function isMobileUserAgent(): boolean {
+  const ua = getUserAgent();
+  // Android tablets omit "Mobile"; they are tablets, not phones.
+  if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return false;
+  return MOBILE_UA.test(ua);
+}
+
+function viewportWidth(): number {
+  return readNumber(getWindow(), 'innerWidth') ?? 0;
+}
+
+export function isMobile(): boolean {
+  if (getWindow() === undefined) return false;
+  if (isTabletUserAgent()) return false;
+  const width = viewportWidth();
+  return isMobileUserAgent() || (width > 0 && width <= 768 && isTouchDevice());
 }
 
 export function isTablet(): boolean {
-  if (typeof window === 'undefined') return false;
-  
-  const userAgent = navigator.userAgent || '';
-  return (/iPad/i.test(userAgent) || 
-          (/Android/i.test(userAgent) && !/Mobile/i.test(userAgent))) ||
-         (window.innerWidth > 768 && window.innerWidth <= 1024 && isTouchDevice());
+  if (getWindow() === undefined) return false;
+  if (isTabletUserAgent()) return true;
+  const width = viewportWidth();
+  return !isMobileUserAgent() && width > 768 && width <= 1024 && isTouchDevice();
 }
 
 export function isDesktop(): boolean {
@@ -25,46 +64,53 @@ export function isDesktop(): boolean {
 }
 
 export function isTouchDevice(): boolean {
-  if (typeof window === 'undefined') return false;
-  
-  return ('ontouchstart' in window) ||
-         (navigator.maxTouchPoints > 0) ||
-         (navigator.msMaxTouchPoints !== undefined && navigator.msMaxTouchPoints > 0) ||
-         (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const win = getWindow();
+  if (win === undefined) return false;
+  return (
+    safely(() => 'ontouchstart' in win, false) ||
+    maxTouchPoints() > 0 ||
+    matchesMedia('(pointer: coarse)')
+  );
 }
 
 export function isRetina(): boolean {
-  if (typeof window === 'undefined') return false;
-  
-  return window.devicePixelRatio > 1 ||
-         (window.matchMedia && 
-          window.matchMedia('(-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 144dpi)').matches);
+  const win = getWindow();
+  if (win === undefined) return false;
+  return (
+    (readNumber(win, 'devicePixelRatio') ?? 1) > 1 ||
+    matchesMedia('(-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 144dpi)')
+  );
 }
 
 export function getDeviceType(): string {
   if (isMobile()) return 'mobile';
   if (isTablet()) return 'tablet';
-  if (isDesktop()) return 'desktop';
-  return 'unknown';
+  return 'desktop';
 }
 
 export function getScreenSize(): ScreenSize | null {
-  if (typeof window === 'undefined') return null;
+  const win = getWindow();
+  if (win === undefined) return null;
+
+  const doc = getDocument();
+  const fromDocument = (key: 'clientWidth' | 'clientHeight'): number =>
+    safely(
+      () => readNumber(asObject(doc?.documentElement), key) || readNumber(asObject(doc?.body), key) || 0,
+      0
+    );
 
   return {
-    width: window.innerWidth || (typeof document !== 'undefined' ? (document.documentElement?.clientWidth || document.body?.clientWidth || 0) : 0),
-    height: window.innerHeight || (typeof document !== 'undefined' ? (document.documentElement?.clientHeight || document.body?.clientHeight || 0) : 0)
+    width: readNumber(win, 'innerWidth') || fromDocument('clientWidth'),
+    height: readNumber(win, 'innerHeight') || fromDocument('clientHeight')
   };
 }
 
 export function getOrientation(): 'portrait' | 'landscape' | null {
-  if (typeof window === 'undefined') return null;
+  if (getWindow() === undefined) return null;
 
-  if (typeof screen !== 'undefined') {
-    const orientation = (screen.orientation?.type || '').toLowerCase();
-    if (orientation.includes('portrait')) return 'portrait';
-    if (orientation.includes('landscape')) return 'landscape';
-  }
+  const type = safely(() => readString(asObject(asObject(getGlobal('screen'))?.orientation), 'type'), '').toLowerCase();
+  if (type.includes('portrait')) return 'portrait';
+  if (type.includes('landscape')) return 'landscape';
 
   const size = getScreenSize();
   if (size) {
@@ -90,21 +136,15 @@ export function isLargeScreen(): boolean {
 }
 
 export function isDarkMode(): boolean {
-  if (typeof window === 'undefined') return false;
-  
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return matchesMedia('(prefers-color-scheme: dark)');
 }
 
 export function isLightMode(): boolean {
-  if (typeof window === 'undefined') return false;
-  
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  return matchesMedia('(prefers-color-scheme: light)');
 }
 
 export function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined') return false;
-  
-  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return matchesMedia('(prefers-reduced-motion: reduce)');
 }
 
 export function getColorScheme(): 'dark' | 'light' | 'no-preference' {
@@ -114,17 +154,17 @@ export function getColorScheme(): 'dark' | 'light' | 'no-preference' {
 }
 
 export function getSystemLanguage(): string | null {
-  if (typeof navigator === 'undefined') return null;
-  
-  return navigator.language || navigator.languages?.[0] || null;
+  const nav = getNavigator();
+  if (nav === undefined) return null;
+  const language = readString(nav, 'language');
+  if (language !== '') return language;
+  const first = safely(() => asObject(nav.languages)?.[0], undefined);
+  return typeof first === 'string' && first !== '' ? first : null;
 }
 
 export function getTimezone(): string | null {
-  if (typeof Intl === 'undefined') return null;
-  
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-  } catch {
-    return null;
-  }
+  return safely(() => {
+    if (typeof Intl === 'undefined') return null;
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  }, null);
 }
