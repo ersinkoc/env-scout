@@ -1,5 +1,5 @@
 // Test script for @oxog/env-scout
-// Run: npm install @oxog/env-scout && node test-package.js
+// Run: npm install @oxog/env-scout && node test-package.cjs
 
 const { 
   isBrowser, 

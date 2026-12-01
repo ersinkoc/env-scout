@@ -13,28 +13,28 @@ const entry = {
 export default defineConfig([
   {
     entry,
-    format: ['cjs', 'esm'],
+    // "type": "module": ESM is .js, CommonJS .cjs
+    format: ['esm', 'cjs'],
     dts: true,
     // Subpath entries share one copy of the detectors (and the canvas probe cache).
     splitting: true,
     sourcemap: true,
-    clean: false,
+    clean: false, // `npm run build` empties dist first (two configs build in parallel)
     minify: true,
     treeshake: true,
-    target: 'es2020',
-    outExtension({ format }) {
-      return {
-        js: format === 'cjs' ? '.js' : '.mjs'
-      };
-    }
+    keepNames: true,
+    target: 'es2020'
   },
   {
-    // <script src=".../dist/index.global.js"> exposes `window.EnvScout` (README "CDN" usage).
+    // <script src=".../dist/index.global.js"> exposes `window.EnvScout` (README "CDN" usage,
+    // and the website loads it from jsDelivr). Same file name as in 1.x.
     entry: { index: 'src/index.ts' },
     format: ['iife'],
     globalName: 'EnvScout',
     sourcemap: true,
     minify: true,
-    target: 'es2020'
+    keepNames: true,
+    target: 'es2020',
+    outExtension: () => ({ js: '.global.js' })
   }
 ]);

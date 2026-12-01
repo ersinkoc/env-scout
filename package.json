@@ -2,83 +2,106 @@
   "name": "@oxog/env-scout",
   "version": "1.1.0",
   "description": "Comprehensive environment detection for JavaScript runtime environments",
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
   "unpkg": "./dist/index.global.js",
   "jsdelivr": "./dist/index.global.js",
   "exports": {
     ".": {
       "import": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
       }
     },
     "./runtime": {
       "import": {
-        "types": "./dist/runtime.d.mts",
-        "default": "./dist/runtime.mjs"
-      },
-      "require": {
         "types": "./dist/runtime.d.ts",
         "default": "./dist/runtime.js"
+      },
+      "require": {
+        "types": "./dist/runtime.d.cts",
+        "default": "./dist/runtime.cjs"
       }
     },
     "./browser": {
       "import": {
-        "types": "./dist/browser.d.mts",
-        "default": "./dist/browser.mjs"
-      },
-      "require": {
         "types": "./dist/browser.d.ts",
         "default": "./dist/browser.js"
+      },
+      "require": {
+        "types": "./dist/browser.d.cts",
+        "default": "./dist/browser.cjs"
       }
     },
     "./device": {
       "import": {
-        "types": "./dist/device.d.mts",
-        "default": "./dist/device.mjs"
-      },
-      "require": {
         "types": "./dist/device.d.ts",
         "default": "./dist/device.js"
+      },
+      "require": {
+        "types": "./dist/device.d.cts",
+        "default": "./dist/device.cjs"
       }
     },
     "./network": {
       "import": {
-        "types": "./dist/network.d.mts",
-        "default": "./dist/network.mjs"
-      },
-      "require": {
         "types": "./dist/network.d.ts",
         "default": "./dist/network.js"
+      },
+      "require": {
+        "types": "./dist/network.d.cts",
+        "default": "./dist/network.cjs"
       }
     },
     "./features": {
       "import": {
-        "types": "./dist/features.d.mts",
-        "default": "./dist/features.mjs"
-      },
-      "require": {
         "types": "./dist/features.d.ts",
         "default": "./dist/features.js"
+      },
+      "require": {
+        "types": "./dist/features.d.cts",
+        "default": "./dist/features.cjs"
       }
     },
     "./utils": {
       "import": {
-        "types": "./dist/utils.d.mts",
-        "default": "./dist/utils.mjs"
-      },
-      "require": {
         "types": "./dist/utils.d.ts",
         "default": "./dist/utils.js"
+      },
+      "require": {
+        "types": "./dist/utils.d.cts",
+        "default": "./dist/utils.cjs"
       }
     },
     "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "runtime": [
+        "./dist/runtime.d.ts"
+      ],
+      "browser": [
+        "./dist/browser.d.ts"
+      ],
+      "device": [
+        "./dist/device.d.ts"
+      ],
+      "network": [
+        "./dist/network.d.ts"
+      ],
+      "features": [
+        "./dist/features.d.ts"
+      ],
+      "utils": [
+        "./dist/utils.d.ts"
+      ]
+    }
   },
   "sideEffects": false,
   "files": [
@@ -123,19 +146,21 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@types/node": "^20.10.0",
-    "@typescript-eslint/eslint-plugin": "^8.74.0",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.19.43",
     "@vitest/coverage-v8": "^4.1.12",
-    "esbuild": "^0.25.5",
-    "eslint": "^9.39.5",
-    "jsdom": "^23.0.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.3.0",
+    "esbuild": "^0.25.12",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jsdom": "^23.2.0",
+    "publint": "^0.3.25",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.12"
   }
 }

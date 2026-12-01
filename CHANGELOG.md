@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- The package is now `"type": "module"`. ESM files are `dist/*.js` (types
+  `dist/*.d.ts`) and CommonJS files `dist/*.cjs` (types `dist/*.d.cts`); they were
+  `dist/*.mjs`/`*.d.mts` and `dist/*.js`/`*.d.ts`. `import` and `require()` of
+  `@oxog/env-scout` and every subpath (`/runtime`, `/browser`, `/device`,
+  `/network`, `/features`, `/utils`) resolve through `exports` as before and
+  expose the same exports and results.
+- `main` is now `./dist/index.cjs`, `module` `./dist/index.js` and `types`
+  `./dist/index.d.cts`. Deep imports of the old file names (e.g.
+  `@oxog/env-scout/dist/index.mjs`) were never allowed by `exports` and are gone.
+- The subpaths now have types under TypeScript's `moduleResolution: "node"`
+  too (`typesVersions`).
+- Exported functions keep their names (`isMobile.name === 'isMobile'`); the
+  minified 1.1.0 build renamed them to one or two letters. The browser global
+  build `dist/index.global.js` (`window.EnvScout`, used by the CDN snippet and the
+  website) keeps its path; it is about 2 KB larger because of the kept names.
+- `engines.node` is `>=18` (was `>=18.0.0`, same range).
+
+### Internal
+- Tooling: adopted oxog-standard (managed CI and Trusted Publishing release
+  workflow, ESLint 10 with typescript-eslint recommended-type-checked, packed
+  archive checks with publint and Are The Types Wrong). The no-unsafe-* rules are
+  off for `src`: host objects are deliberately untyped and read through the
+  defensive helpers in `src/internal/globals.ts`.
+- The CommonJS examples were renamed to `.cjs`.
+
 ## [1.1.0] - 2026-11-30
 
 ### Fixed

@@ -1,37 +1,22 @@
-import js from '@eslint/js';
-import typescript from '@typescript-eslint/eslint-plugin';
-import typescriptParser from '@typescript-eslint/parser';
+import { oxogConfig } from './eslint.base.mjs';
 
 export default [
-  js.configs.recommended,
+  // Browser globals: detectors probe window, navigator, document and friends.
+  ...oxogConfig({ browser: true, ignores: ['example/**'] }),
   {
-    files: ['**/*.ts'],
-    languageOptions: {
-      parser: typescriptParser,
-      parserOptions: {
-        ecmaVersion: 2022,
-        sourceType: 'module'
-      }
-    },
-    plugins: {
-      '@typescript-eslint': typescript
-    },
+    files: ['src/**/*.ts'],
     rules: {
-      ...typescript.configs.recommended.rules,
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // Repo policy kept from 1.x: no `any` in library code (the one `Loose` alias is disabled inline).
       '@typescript-eslint/no-explicit-any': 'error',
-      'no-unused-vars': 'off',
-      // TypeScript checks identifiers; host globals are read through src/internal/globals.ts.
-      'no-undef': 'off'
-    }
+      // Host objects (window, navigator, process, Bun, Deno, ...) are deliberately typed `Loose`
+      // (any): they may be missing, partial polyfills or throwing getters, so every read goes
+      // through the defensive helpers in src/internal/globals.ts instead of DOM/Node types.
+      // The no-unsafe-* rules flag each of those reads and are wrong for this package.
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+    },
   },
-  {
-    files: ['tests/**/*.ts'],
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off'
-    }
-  },
-  {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'examples/**', 'example/**', 'website/**', 'tests/package/**']
-  }
 ];

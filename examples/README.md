@@ -13,8 +13,8 @@ npm install @oxog/env-scout
 ## Examples Overview
 
 ### 📁 Node.js Examples
-- **[basic-usage.js](./node/basic-usage.js)** - Basic environment detection in Node.js
-- **[server-detection.js](./node/server-detection.js)** - Server configuration based on environment
+- **[basic-usage.cjs](./node/basic-usage.cjs)** - Basic environment detection in Node.js
+- **[server-detection.cjs](./node/server-detection.cjs)** - Server configuration based on environment
 
 ### 📁 Browser Examples
 - **[index.html](./browser/index.html)** - Interactive browser environment dashboard
@@ -30,8 +30,8 @@ npm install @oxog/env-scout
 - **[EnvAwareComponent.vue](./vue/EnvAwareComponent.vue)** - Vue 3 composition API example
 
 ### 📁 Simple Examples
-- **[test-package.js](./test-package.js)** - Quick test script
-- **[browser-example.html](./browser-example.html)** - Simple browser demo
+- **[test-package.cjs](../example/test-package.cjs)** - Quick test script
+- **[browser-example.html](../example/browser-example.html)** - Simple browser demo
 
 ## Running the Examples
 
@@ -39,10 +39,10 @@ npm install @oxog/env-scout
 
 ```bash
 # Basic usage
-node examples/node/basic-usage.js
+node examples/node/basic-usage.cjs
 
 # Server detection
-node examples/node/server-detection.js
+node examples/node/server-detection.cjs
 ```
 
 ### Browser Examples

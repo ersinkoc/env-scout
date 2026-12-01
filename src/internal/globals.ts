@@ -9,7 +9,7 @@
  */
 
 // Loose view of host objects: properties are read defensively at runtime.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the one deliberate escape hatch for host objects
 export type Loose = any;
 
 /** Reads `globalThis[name]`, returning `undefined` if the global is missing or its getter throws. */

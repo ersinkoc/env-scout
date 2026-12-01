@@ -5,7 +5,7 @@
  * npm install @oxog/env-scout
  * 
  * Run:
- * node basic-usage.js
+ * node basic-usage.cjs
  */
 
 const envScout = require('@oxog/env-scout');

@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as utils from '../src/utils';
+import type * as RuntimeModule from '../src/runtime';
+import type * as FeaturesModule from '../src/features';
 
 vi.mock('../src/runtime', async (importOriginal) => {
-  const mod = await importOriginal<typeof import('../src/runtime')>();
+  const mod = await importOriginal<typeof RuntimeModule>();
   return {
     ...mod,
     getRuntimeEnvironment: () => 'browser',
@@ -12,7 +14,7 @@ vi.mock('../src/runtime', async (importOriginal) => {
 });
 
 vi.mock('../src/features', async (importOriginal) => {
-  const mod = await importOriginal<typeof import('../src/features')>();
+  const mod = await importOriginal<typeof FeaturesModule>();
   return {
     ...mod,
     checkFeatureSupport: (features: string[]) => {
