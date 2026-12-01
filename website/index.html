@@ -10,6 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Alpine.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@oxog/env-scout@1.1.0/dist/index.global.js" integrity="sha384-Qw4eP/3LLt9Unhj+xrwyMMevEdzkRBqxdriCSXNUNC972JsLqAG47NnkY4zrkkBs" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <!-- Font Awesome -->
@@ -247,7 +248,7 @@
             <!-- Example 1 -->
             <div class="mb-12">
                 <h3 class="text-2xl font-semibold text-gray-900 mb-4">Basic Usage</h3>
-                <pre><code class="language-typescript">import { isBrowser, getEnvironmentInfo, isEnvironment } from '@oxog/env-scout';
+                <pre><code class="language-typescript">import { isBrowser, isDarkMode, getEnvironmentInfo, isEnvironment } from '@oxog/env-scout';
 
 // Simple checks
 if (isBrowser() && isDarkMode()) {
@@ -267,7 +268,7 @@ console.log(env.runtime); // 'browser'</code></pre>
             <!-- Example 2 -->
             <div class="mb-12">
                 <h3 class="text-2xl font-semibold text-gray-900 mb-4">Platform-Specific Code</h3>
-                <pre><code class="language-typescript">import { isEnvironment, getOS } from '@oxog/env-scout';
+                <pre><code class="language-typescript">import { isEnvironment } from '@oxog/env-scout';
 
 function getPlatformPath() {
   if (isEnvironment(['electron', 'windows'])) {
@@ -300,7 +301,7 @@ if (features.webgl && features.webassembly) {
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center text-white">
                 <div>
-                    <div class="text-4xl font-bold mb-2">1.0.1</div>
+                    <div class="text-4xl font-bold mb-2">1.1.0</div>
                     <div class="text-gray-200">Current Version</div>
                 </div>
                 <div>
@@ -388,20 +389,18 @@ if (features.webgl && features.webassembly) {
                     connection: 'Loading...'
                 },
                 init() {
-                    // This would normally use the actual EnvScout library
-                    // For demo purposes, we'll simulate the data
-                    this.info.runtime = navigator.userAgent.includes('Node') ? 'Node.js' : 'Browser';
-                    this.info.browser = this.detectBrowser();
-                    this.info.device = window.innerWidth < 768 ? 'Mobile' : window.innerWidth < 1024 ? 'Tablet' : 'Desktop';
-                    this.info.connection = navigator.onLine ? 'Online' : 'Offline';
-                },
-                detectBrowser() {
-                    const ua = navigator.userAgent;
-                    if (ua.includes('Chrome')) return 'Chrome';
-                    if (ua.includes('Firefox')) return 'Firefox';
-                    if (ua.includes('Safari')) return 'Safari';
-                    if (ua.includes('Edge')) return 'Edge';
-                    return 'Unknown';
+                    // Real output of @oxog/env-scout (loaded above as the EnvScout global)
+                    if (!window.EnvScout) {
+                        this.info = { runtime: 'Unavailable', browser: 'Unavailable', device: 'Unavailable', connection: 'Unavailable' };
+                        return;
+                    }
+                    const env = window.EnvScout.getEnvironmentInfo();
+                    this.info.runtime = env.runtime;
+                    this.info.browser = env.browser.version ? env.browser.name + ' ' + env.browser.version : env.browser.name;
+                    this.info.device = env.device.type;
+                    this.info.connection = env.network.online
+                        ? (env.network.type ? 'Online (' + env.network.type + ')' : 'Online')
+                        : 'Offline';
                 }
             }
         }
