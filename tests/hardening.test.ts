@@ -156,6 +156,19 @@ describe('device classification', () => {
       expect(browser.isMacOs()).toBe(false);
     });
   });
+
+  it('screen.orientation.type wins over the window aspect ratio', () => {
+    const wide = { innerWidth: 1024, innerHeight: 768 };
+    simulate({ window: wide, screen: { orientation: { type: 'portrait-primary' } } }, () => {
+      expect(device.getOrientation()).toBe('portrait');
+    });
+    simulate({ window: { innerWidth: 768, innerHeight: 1024 }, screen: { orientation: { type: 'landscape-secondary' } } }, () => {
+      expect(device.getOrientation()).toBe('landscape');
+    });
+    simulate({ window: wide, screen: {} }, () => {
+      expect(device.getOrientation()).toBe('landscape');
+    });
+  });
 });
 
 describe('isLocalhost', () => {
