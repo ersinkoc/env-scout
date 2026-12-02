@@ -205,7 +205,7 @@ Returns complete environment information:
 const info = getEnvironmentInfo();
 // {
 //   runtime: 'browser',
-//   browser: { name: 'chrome', version: '120' },
+//   browser: { name: 'chrome', version: '120.0' },
 //   os: 'windows',
 //   device: { type: 'desktop', touch: false, retina: true },
 //   screen: { width: 1920, height: 1080, orientation: 'landscape' },
