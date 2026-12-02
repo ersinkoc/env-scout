@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-02
+
 ### Documentation
 
 - README examples are now tested (`tests/readme/`): every code block runs against simulated browsers and server runtimes, its output is checked, and a drift guard fails when the README changes without the test. The `getEnvironmentInfo()` example showed `browser.version` as `'120'`; it is `'120.0'` (`major.minor`, as the API table says).
@@ -124,6 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tree-shakeable architecture
 - Automatic result caching for performance
 
+[1.3.1]: https://github.com/ersinkoc/env-scout/releases/tag/v1.3.1
 [1.3.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.3.0
 [1.2.1]: https://github.com/ersinkoc/env-scout/releases/tag/v1.2.1
 [1.2.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.2.0
