@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-02
+
 ### Fixed
 - Headless Chrome (`HeadlessChrome/<version>` user agent, e.g. Puppeteer or
   Playwright in the old headless mode) was reported as an unknown browser:
@@ -107,6 +109,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tree-shakeable architecture
 - Automatic result caching for performance
 
+[1.2.1]: https://github.com/ersinkoc/env-scout/releases/tag/v1.2.1
 [1.2.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.2.0
 [1.1.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.1.0
 [1.0.1]: https://github.com/ersinkoc/env-scout/releases/tag/v1.0.1
