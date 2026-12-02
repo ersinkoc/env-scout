@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Headless Chrome (`HeadlessChrome/<version>` user agent, e.g. Puppeteer or
+  Playwright in the old headless mode) was reported as an unknown browser:
+  `isChrome()` returned `false` and `getBrowser()` returned
+  `{ name: 'unknown', version: '' }`. It is now detected as Chrome with its version;
+  `isHeadlessBrowser()` is unchanged.
+
 ## [1.2.0] - 2026-12-02
 
 ### Changed

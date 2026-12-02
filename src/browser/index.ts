@@ -43,7 +43,8 @@ export function isOpera(): boolean {
 export function isChrome(): boolean {
   const ua = getUserAgent();
   if (isEdge() || isOpera()) return false;
-  return IOS_CHROME.test(ua) || (/\bChrome\//.test(ua) && /Google Inc/.test(getVendor()));
+  // Headless Chrome (Puppeteer/Playwright old headless mode) reports "HeadlessChrome/<version>".
+  return IOS_CHROME.test(ua) || (/\b(?:Headless)?Chrome\//.test(ua) && /Google Inc/.test(getVendor()));
 }
 
 export function isFirefox(): boolean {

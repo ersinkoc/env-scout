@@ -452,3 +452,16 @@ describe('SSR safety', () => {
     });
   });
 });
+
+describe('headless Chrome', () => {
+  it('is reported as Chrome with its version', () => {
+    simulate(browserGlobals({ userAgent: UA.headlessChrome, vendor: 'Google Inc.' }), () => {
+      expect(browser.isChrome()).toBe(true);
+      expect(browser.isHeadlessBrowser()).toBe(true);
+      expect(browser.getBrowser()).toEqual({ name: 'chrome', version: '120.0' });
+    });
+    simulate(browserGlobals({ userAgent: 'Mozilla/5.0 FooChrome/1.0 Safari/537.36', vendor: 'Google Inc.' }), () => {
+      expect(browser.isChrome()).toBe(false);
+    });
+  });
+});
