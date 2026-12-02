@@ -14,16 +14,17 @@ const source = readFileSync(join(pkgDir, pkg.unpkg), 'utf8');
 // A classic-script global scope: the global object is `window`.
 const window = vm.createContext({
   navigator: {
-    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
+    userAgent:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
     vendor: 'Apple Computer, Inc.',
     platform: 'MacIntel',
     maxTouchPoints: 0,
-    onLine: true
+    onLine: true,
   },
   document: { documentURI: 'https://example.com/', referrer: '' },
   location: { protocol: 'https:', hostname: 'example.com' },
   innerWidth: 1440,
-  innerHeight: 900
+  innerHeight: 900,
 });
 vm.runInContext('var window = globalThis; var self = globalThis;', window);
 vm.runInContext(source, window);

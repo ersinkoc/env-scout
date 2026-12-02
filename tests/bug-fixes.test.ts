@@ -49,11 +49,11 @@ describe('Bug Fixes - Regression Tests', () => {
     it('should return false for Windows even if Linux is in userAgent', () => {
       Object.defineProperty(navigator, 'platform', {
         value: 'Win32',
-        configurable: true
+        configurable: true,
       });
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-        configurable: true
+        configurable: true,
       });
 
       expect(browser.isWindows()).toBe(true);
@@ -65,17 +65,19 @@ describe('Bug Fixes - Regression Tests', () => {
     it('should not detect iPad as mobile device', () => {
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (iPad; CPU OS 14_6 like Mac OS X)',
-        configurable: true
+        configurable: true,
       });
       Object.defineProperty(window, 'innerWidth', {
         value: 820,
-        configurable: true
+        configurable: true,
       });
 
       // iPad should be detected as tablet, not mobile
       const userAgent = navigator.userAgent || '';
       const hasiPad = /iPad/i.test(userAgent);
-      const isMobileByUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+      const isMobileByUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        userAgent
+      );
 
       // The mobile regex should NOT match iPad
       expect(hasiPad).toBe(true);
@@ -126,11 +128,11 @@ describe('Bug Fixes - Regression Tests', () => {
     it('should return false for iPhone user agent', () => {
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X)',
-        configurable: true
+        configurable: true,
       });
       Object.defineProperty(navigator, 'platform', {
         value: 'iPhone',
-        configurable: true
+        configurable: true,
       });
 
       expect(browser.isMacOs()).toBe(false);
@@ -140,11 +142,11 @@ describe('Bug Fixes - Regression Tests', () => {
     it('should return false for iPad user agent', () => {
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (iPad; CPU OS 14_6 like Mac OS X)',
-        configurable: true
+        configurable: true,
       });
       Object.defineProperty(navigator, 'platform', {
         value: 'iPad',
-        configurable: true
+        configurable: true,
       });
 
       expect(browser.isMacOs()).toBe(false);
@@ -154,11 +156,11 @@ describe('Bug Fixes - Regression Tests', () => {
     it('should return true for actual macOS', () => {
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
-        configurable: true
+        configurable: true,
       });
       Object.defineProperty(navigator, 'platform', {
         value: 'MacIntel',
-        configurable: true
+        configurable: true,
       });
 
       expect(browser.isMacOs()).toBe(true);
@@ -239,11 +241,11 @@ describe('Bug Fixes - Regression Tests', () => {
     it('should not flag browser with no plugins as headless without other indicators', () => {
       Object.defineProperty(navigator, 'webdriver', {
         value: false,
-        configurable: true
+        configurable: true,
       });
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/91.0',
-        configurable: true
+        configurable: true,
       });
 
       // Should not be flagged as headless just because plugins might be empty
@@ -255,7 +257,7 @@ describe('Bug Fixes - Regression Tests', () => {
     it('should detect explicit headless indicators', () => {
       Object.defineProperty(navigator, 'webdriver', {
         value: true,
-        configurable: true
+        configurable: true,
       });
 
       expect(browser.isHeadlessBrowser()).toBe(true);

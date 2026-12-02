@@ -19,11 +19,11 @@ vi.mock('../src/features', async (importOriginal) => {
     ...mod,
     checkFeatureSupport: (features: string[]) => {
       const support: Record<string, boolean> = {};
-      features.forEach(f => {
+      features.forEach((f) => {
         support[f] = true;
       });
       return support;
-    }
+    },
   };
 });
 
@@ -33,34 +33,34 @@ describe('Utility Functions', () => {
     // Set up a basic browser environment
     Object.defineProperty(navigator, 'userAgent', {
       value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/91.0',
-      configurable: true
+      configurable: true,
     });
     Object.defineProperty(navigator, 'vendor', {
       value: 'Google Inc.',
-      configurable: true
+      configurable: true,
     });
     Object.defineProperty(navigator, 'platform', {
       value: 'Win32',
-      configurable: true
+      configurable: true,
     });
     Object.defineProperty(navigator, 'onLine', {
       value: true,
-      configurable: true
+      configurable: true,
     });
     Object.defineProperty(window, 'innerWidth', {
       value: 1920,
-      configurable: true
+      configurable: true,
     });
     Object.defineProperty(window, 'innerHeight', {
       value: 1080,
-      configurable: true
+      configurable: true,
     });
   });
 
   describe('getEnvironmentInfo', () => {
     it('should return complete environment information', () => {
       const info = utils.getEnvironmentInfo();
-      
+
       expect(info).toHaveProperty('runtime');
       expect(info).toHaveProperty('browser');
       expect(info).toHaveProperty('os');
@@ -69,7 +69,7 @@ describe('Utility Functions', () => {
       expect(info).toHaveProperty('network');
       expect(info).toHaveProperty('features');
       expect(info).toHaveProperty('preferences');
-      
+
       expect(info.runtime).toBe('browser');
       expect(info.browser?.name).toBe('chrome');
       expect(info.os).toBe('windows');
@@ -87,7 +87,7 @@ describe('Utility Functions', () => {
       // Simulate a change in the environment
       Object.defineProperty(window, 'innerWidth', {
         value: 1024,
-        configurable: true
+        configurable: true,
       });
 
       // Second call should reflect the change
@@ -121,9 +121,9 @@ describe('Utility Functions', () => {
     it('should handle feature conditions', () => {
       Object.defineProperty(window, 'location', {
         value: { protocol: 'https:' },
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(utils.isEnvironment(['https'])).toBe(true);
     });
 

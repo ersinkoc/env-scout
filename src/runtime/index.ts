@@ -7,7 +7,7 @@ import {
   getWindow,
   readProp,
   readString,
-  safely
+  safely,
 } from '../internal/globals';
 
 function processVersion(name: string): string {

@@ -28,7 +28,7 @@ export const DETECTION_GLOBALS = [
   'innerWidth',
   'innerHeight',
   'devicePixelRatio',
-  'ontouchstart'
+  'ontouchstart',
 ] as const;
 
 /** Marker for a global whose getter throws on access. */
@@ -42,7 +42,7 @@ function install(name: string, value: unknown): void {
       configurable: true,
       get() {
         throw new Error(`access to ${name} denied`);
-      }
+      },
     });
     return;
   }
@@ -70,7 +70,7 @@ export function simulate<T>(stubs: Stubs, fn: () => T): T {
 
 /** Every detection global replaced by a getter that throws. */
 export function allThrowing(): Stubs {
-  return Object.fromEntries(DETECTION_GLOBALS.map(name => [name, THROWS]));
+  return Object.fromEntries(DETECTION_GLOBALS.map((name) => [name, THROWS]));
 }
 
 export interface BrowserOptions {
@@ -99,14 +99,17 @@ export function browserGlobals(options: BrowserOptions): Stubs {
     languages: ['en-US'],
     plugins: [{}],
     onLine: true,
-    ...options.navigator
+    ...options.navigator,
   };
-  const location = { protocol: options.protocol ?? 'https:', hostname: options.hostname ?? 'example.com' };
+  const location = {
+    protocol: options.protocol ?? 'https:',
+    hostname: options.hostname ?? 'example.com',
+  };
   const document = {
     documentURI: options.documentURI ?? 'https://example.com/',
     referrer: '',
     documentElement: { clientWidth: 0, clientHeight: 0 },
-    createElement: () => ({ getContext: () => null })
+    createElement: () => ({ getContext: () => null }),
   };
   const media = options.media ?? {};
   const window: Record<string, unknown> = {
@@ -117,7 +120,7 @@ export function browserGlobals(options: BrowserOptions): Stubs {
     innerHeight: options.innerHeight ?? 800,
     devicePixelRatio: 1,
     matchMedia: (query: string) => ({ matches: media[query] === true }),
-    ...options.window
+    ...options.window,
   };
   window.self = window;
   window.top = window;
@@ -138,7 +141,8 @@ export const UA = {
   firefoxIos:
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/121.0 Mobile/15E148 Safari/605.1.15',
   firefoxLinux: 'Mozilla/5.0 (X11; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0',
-  seaMonkey: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:91.0) Gecko/20100101 Firefox/91.0 SeaMonkey/2.53.17',
+  seaMonkey:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:91.0) Gecko/20100101 Firefox/91.0 SeaMonkey/2.53.17',
   safariMac:
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
   safariIphone:
@@ -155,5 +159,5 @@ export const UA = {
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) my-app/1.0.0 Chrome/120.0.6099.56 Electron/28.0.0 Safari/537.36',
   headlessChrome:
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36',
-  googlebot: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+  googlebot: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
 } as const;

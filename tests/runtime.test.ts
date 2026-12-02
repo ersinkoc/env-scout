@@ -19,7 +19,7 @@ function workerGlobals(Scope: new () => object) {
     location: { protocol: 'https:', hostname: 'example.com' },
     DedicatedWorkerGlobalScope: DedicatedScope,
     SharedWorkerGlobalScope: SharedScope,
-    ServiceWorkerGlobalScope: ServiceScope
+    ServiceWorkerGlobalScope: ServiceScope,
   };
 }
 
@@ -40,10 +40,13 @@ describe('Runtime Detection (simulated globals)', () => {
     });
 
     it('is false under jsdom', () => {
-      simulate({ window: { document: {}, navigator: { userAgent: 'Mozilla/5.0 jsdom/23.0.0' } } }, () => {
-        expect(runtime.isBrowser()).toBe(false);
-        expect(runtime.isJsDom()).toBe(true);
-      });
+      simulate(
+        { window: { document: {}, navigator: { userAgent: 'Mozilla/5.0 jsdom/23.0.0' } } },
+        () => {
+          expect(runtime.isBrowser()).toBe(false);
+          expect(runtime.isJsDom()).toBe(true);
+        }
+      );
     });
   });
 
@@ -65,20 +68,26 @@ describe('Runtime Detection (simulated globals)', () => {
     });
 
     it('detects Bun (which also sets process.versions.node)', () => {
-      simulate({ process: { versions: { node: '22.0.0', bun: '1.1.0' } }, Bun: { version: '1.1.0' } }, () => {
-        expect(runtime.isBun()).toBe(true);
-        expect(runtime.isNode()).toBe(false);
-        expect(runtime.getRuntimeEnvironment()).toBe('bun');
-      });
+      simulate(
+        { process: { versions: { node: '22.0.0', bun: '1.1.0' } }, Bun: { version: '1.1.0' } },
+        () => {
+          expect(runtime.isBun()).toBe(true);
+          expect(runtime.isNode()).toBe(false);
+          expect(runtime.getRuntimeEnvironment()).toBe('bun');
+        }
+      );
       simulate({ Bun: {} }, () => expect(runtime.isBun()).toBe(false));
     });
 
     it('detects Deno (Deno 2 also exposes process)', () => {
-      simulate({ process: nodeProcess, Deno: { version: { deno: '2.0.0' }, build: { os: 'linux' } } }, () => {
-        expect(runtime.isDeno()).toBe(true);
-        expect(runtime.isNode()).toBe(false);
-        expect(runtime.getRuntimeEnvironment()).toBe('deno');
-      });
+      simulate(
+        { process: nodeProcess, Deno: { version: { deno: '2.0.0' }, build: { os: 'linux' } } },
+        () => {
+          expect(runtime.isDeno()).toBe(true);
+          expect(runtime.isNode()).toBe(false);
+          expect(runtime.getRuntimeEnvironment()).toBe('deno');
+        }
+      );
       simulate({ Deno: {} }, () => expect(runtime.isDeno()).toBe(false));
     });
 
@@ -104,15 +113,22 @@ describe('Runtime Detection (simulated globals)', () => {
 
   describe('Electron', () => {
     it('detects the main process via process.versions.electron', () => {
-      simulate({ process: { versions: { node: '20.9.0', electron: '28.0.0' }, platform: 'win32' } }, () => {
-        expect(runtime.isElectron()).toBe(true);
-        expect(runtime.getRuntimeEnvironment()).toBe('electron');
-      });
+      simulate(
+        { process: { versions: { node: '20.9.0', electron: '28.0.0' }, platform: 'win32' } },
+        () => {
+          expect(runtime.isElectron()).toBe(true);
+          expect(runtime.getRuntimeEnvironment()).toBe('electron');
+        }
+      );
     });
 
     it('detects a context-isolated renderer (no process) loaded from file://', () => {
       simulate(
-        browserGlobals({ userAgent: UA.electron, vendor: 'Google Inc.', documentURI: 'file:///C:/app/index.html' }),
+        browserGlobals({
+          userAgent: UA.electron,
+          vendor: 'Google Inc.',
+          documentURI: 'file:///C:/app/index.html',
+        }),
         () => {
           expect(runtime.isElectron()).toBe(true);
           expect(runtime.isCordova()).toBe(false);
@@ -135,27 +151,43 @@ describe('Runtime Detection (simulated globals)', () => {
     });
 
     it('detects a React Native WebView', () => {
-      simulate(browserGlobals({ userAgent: UA.safariIphone, window: { ReactNativeWebView: {} } }), () => {
-        expect(runtime.isReactNative()).toBe(true);
-      });
+      simulate(
+        browserGlobals({ userAgent: UA.safariIphone, window: { ReactNativeWebView: {} } }),
+        () => {
+          expect(runtime.isReactNative()).toBe(true);
+        }
+      );
     });
 
     it('detects Cordova only from the cordova global', () => {
-      simulate(browserGlobals({ userAgent: UA.chromeAndroidPhone, window: { cordova: {} } }), () => {
-        expect(runtime.isCordova()).toBe(true);
-        expect(runtime.getRuntimeEnvironment()).toBe('cordova');
-      });
-      simulate(browserGlobals({ userAgent: UA.chromeAndroidPhone, window: { PhoneGap: {} } }), () => {
-        expect(runtime.isCordova()).toBe(true);
-      });
+      simulate(
+        browserGlobals({ userAgent: UA.chromeAndroidPhone, window: { cordova: {} } }),
+        () => {
+          expect(runtime.isCordova()).toBe(true);
+          expect(runtime.getRuntimeEnvironment()).toBe('cordova');
+        }
+      );
+      simulate(
+        browserGlobals({ userAgent: UA.chromeAndroidPhone, window: { PhoneGap: {} } }),
+        () => {
+          expect(runtime.isCordova()).toBe(true);
+        }
+      );
     });
 
     it('does not report a local file:// page or about:blank as Cordova', () => {
-      for (const documentURI of ['file:///C:/site/index.html', 'about:blank', 'chrome-extension://abc/popup.html']) {
-        simulate(browserGlobals({ userAgent: UA.chromeWindows, vendor: 'Google Inc.', documentURI }), () => {
-          expect(runtime.isCordova()).toBe(false);
-          expect(runtime.getRuntimeEnvironment()).toBe('browser');
-        });
+      for (const documentURI of [
+        'file:///C:/site/index.html',
+        'about:blank',
+        'chrome-extension://abc/popup.html',
+      ]) {
+        simulate(
+          browserGlobals({ userAgent: UA.chromeWindows, vendor: 'Google Inc.', documentURI }),
+          () => {
+            expect(runtime.isCordova()).toBe(false);
+            expect(runtime.getRuntimeEnvironment()).toBe('browser');
+          }
+        );
       }
     });
 
@@ -167,9 +199,12 @@ describe('Runtime Detection (simulated globals)', () => {
       simulate(browserGlobals({ userAgent: UA.safariMac, window: { __TAURI__: {} } }), () => {
         expect(runtime.getRuntimeEnvironment()).toBe('tauri');
       });
-      simulate(browserGlobals({ userAgent: UA.safariMac, window: { __TAURI_INTERNALS__: {} } }), () => {
-        expect(runtime.isTauri()).toBe(true);
-      });
+      simulate(
+        browserGlobals({ userAgent: UA.safariMac, window: { __TAURI_INTERNALS__: {} } }),
+        () => {
+          expect(runtime.isTauri()).toBe(true);
+        }
+      );
     });
   });
 
@@ -202,9 +237,12 @@ describe('Runtime Detection (simulated globals)', () => {
 
     it('is not a worker without importScripts, or under jsdom', () => {
       simulate({ self: {} }, () => expect(runtime.isWebWorker()).toBe(false));
-      simulate({ self: {}, importScripts: () => undefined, navigator: { userAgent: 'jsdom' } }, () => {
-        expect(runtime.isWebWorker()).toBe(false);
-      });
+      simulate(
+        { self: {}, importScripts: () => undefined, navigator: { userAgent: 'jsdom' } },
+        () => {
+          expect(runtime.isWebWorker()).toBe(false);
+        }
+      );
     });
   });
 });

@@ -8,7 +8,7 @@ import {
   getUserAgent,
   readNumber,
   readString,
-  safely
+  safely,
 } from '../internal/globals';
 
 export interface BrowserInfo {
@@ -44,7 +44,9 @@ export function isChrome(): boolean {
   const ua = getUserAgent();
   if (isEdge() || isOpera()) return false;
   // Headless Chrome (Puppeteer/Playwright old headless mode) reports "HeadlessChrome/<version>".
-  return IOS_CHROME.test(ua) || (/\b(?:Headless)?Chrome\//.test(ua) && /Google Inc/.test(getVendor()));
+  return (
+    IOS_CHROME.test(ua) || (/\b(?:Headless)?Chrome\//.test(ua) && /Google Inc/.test(getVendor()))
+  );
 }
 
 export function isFirefox(): boolean {
@@ -102,7 +104,12 @@ export function isHeadlessBrowser(): boolean {
     // Missing languages and plugins only count together (reduces false positives).
     const languages = asObject(nav.languages);
     const plugins = asObject(nav.plugins);
-    return languages !== undefined && languages.length === 0 && plugins !== undefined && plugins.length === 0;
+    return (
+      languages !== undefined &&
+      languages.length === 0 &&
+      plugins !== undefined &&
+      plugins.length === 0
+    );
   }, false);
 }
 

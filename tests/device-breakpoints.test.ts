@@ -31,7 +31,7 @@ function stubs({ ua, width, height, touchPoints = 5, coarse = touchPoints > 0 }:
     maxTouchPoints: touchPoints,
     innerWidth: width,
     innerHeight: height,
-    media: { '(pointer: coarse)': coarse }
+    media: { '(pointer: coarse)': coarse },
   });
 }
 
@@ -42,7 +42,7 @@ function classify(target: Device): string {
     expect([device.isMobile(), device.isTablet(), device.isDesktop()]).toEqual([
       type === 'mobile',
       type === 'tablet',
-      type === 'desktop'
+      type === 'desktop',
     ]);
     return type;
   });
@@ -56,8 +56,12 @@ describe('device breakpoints', () => {
     ['foldable folded (cover screen)', 'mobile', { ua: FOLD_FOLDED, width: 344, height: 882 }],
     ['foldable unfolded, portrait', 'tablet', { ua: FOLD_UNFOLDED, width: 884, height: 1104 }],
     ['foldable unfolded, landscape', 'tablet', { ua: FOLD_UNFOLDED, width: 1104, height: 884 }],
-    ['Android tablet, landscape wider than 1024', 'tablet', { ua: UA.chromeAndroidTablet, width: 1280, height: 800 }],
-    ['iPad, landscape', 'tablet', { ua: UA.safariIpad, width: 1180, height: 820 }]
+    [
+      'Android tablet, landscape wider than 1024',
+      'tablet',
+      { ua: UA.chromeAndroidTablet, width: 1280, height: 800 },
+    ],
+    ['iPad, landscape', 'tablet', { ua: UA.safariIpad, width: 1180, height: 820 }],
   ] as const)('%s → %s (user agent)', (_name, expected, target) => {
     expect(classify(target)).toBe(expected);
   });
@@ -69,7 +73,7 @@ describe('device breakpoints', () => {
     ['tablet, portrait', 'tablet', { width: 800, height: 1280 }],
     ['tablet, landscape wider than 1024', 'tablet', { width: 1280, height: 800 }],
     ['12.9" tablet, landscape', 'tablet', { width: 1366, height: 1024 }],
-    ['large touch display', 'desktop', { width: 1920, height: 1080 }]
+    ['large touch display', 'desktop', { width: 1920, height: 1080 }],
   ] as const)('desktop-mode %s → %s (shorter viewport side)', (_name, expected, size) => {
     expect(classify({ ua: DESKTOP_LINUX, ...size })).toBe(expected);
   });
@@ -78,7 +82,7 @@ describe('device breakpoints', () => {
     [599, 'mobile'],
     [600, 'tablet'],
     [1024, 'tablet'],
-    [1025, 'desktop']
+    [1025, 'desktop'],
   ] as const)('shorter side %d → %s', (side, expected) => {
     expect(classify({ ua: DESKTOP_LINUX, width: side, height: 1400 })).toBe(expected);
     expect(classify({ ua: DESKTOP_LINUX, width: 1400, height: side })).toBe(expected);
@@ -88,13 +92,17 @@ describe('device breakpoints', () => {
     [375, 800],
     [700, 900],
     [1000, 700],
-    [1920, 1080]
+    [1920, 1080],
   ])('a touchscreen laptop (fine primary pointer) stays a desktop at %dx%d', (width, height) => {
-    expect(classify({ ua: UA.chromeWindows, width, height, touchPoints: 10, coarse: false })).toBe('desktop');
+    expect(classify({ ua: UA.chromeWindows, width, height, touchPoints: 10, coarse: false })).toBe(
+      'desktop'
+    );
   });
 
   it('a narrow window without touch is a desktop', () => {
-    expect(classify({ ua: UA.chromeWindows, width: 375, height: 700, touchPoints: 0 })).toBe('desktop');
+    expect(classify({ ua: UA.chromeWindows, width: 375, height: 700, touchPoints: 0 })).toBe(
+      'desktop'
+    );
   });
 
   it('falls back to touch support when matchMedia is missing', () => {
@@ -104,7 +112,9 @@ describe('device breakpoints', () => {
       return simulate(globals, () => device.getDeviceType());
     };
     expect(withoutMatchMedia({ ua: DESKTOP_LINUX, width: 915, height: 412 })).toBe('mobile');
-    expect(withoutMatchMedia({ ua: DESKTOP_LINUX, width: 915, height: 412, touchPoints: 0 })).toBe('desktop');
+    expect(withoutMatchMedia({ ua: DESKTOP_LINUX, width: 915, height: 412, touchPoints: 0 })).toBe(
+      'desktop'
+    );
   });
 
   it('uses the width alone when the height is unknown, and nothing without a size', () => {
@@ -114,7 +124,7 @@ describe('device breakpoints', () => {
           userAgent: DESKTOP_LINUX,
           maxTouchPoints: 5,
           media: { '(pointer: coarse)': true },
-          window: { innerWidth, innerHeight }
+          window: { innerWidth, innerHeight },
         }),
         () => device.getDeviceType()
       );

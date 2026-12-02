@@ -10,7 +10,7 @@ import {
   matchesMedia,
   readProp,
   readString,
-  safely
+  safely,
 } from '../internal/globals';
 
 /**
@@ -61,7 +61,12 @@ function runProbe(doc: Loose, kind: CanvasProbe): boolean {
 
 function probeCanvas(kind: CanvasProbe): boolean {
   const doc = getDocument();
-  if (getWindow() === undefined || doc === undefined || typeof readProp(doc, 'createElement') !== 'function') return false;
+  if (
+    getWindow() === undefined ||
+    doc === undefined ||
+    typeof readProp(doc, 'createElement') !== 'function'
+  )
+    return false;
 
   let entry = probeCache.get(doc);
   if (entry === undefined) {
@@ -116,16 +121,35 @@ export function hasGeolocationSupport(): boolean {
 }
 
 const BOT_PATTERNS = [
-  'googlebot', 'bingbot', 'slurp', 'duckduckbot', 'baiduspider',
-  'yandexbot', 'facebookexternalhit', 'twitterbot', 'linkedinbot',
-  'whatsapp', 'applebot', 'semrushbot', 'ahrefsbot', 'mj12bot',
-  'dotbot', 'rogerbot', 'seznambot', 'turnitinbot', 'slackbot',
-  'telegrambot', 'ia_archiver', 'adsbot', 'pingdom', 'lighthouse'
+  'googlebot',
+  'bingbot',
+  'slurp',
+  'duckduckbot',
+  'baiduspider',
+  'yandexbot',
+  'facebookexternalhit',
+  'twitterbot',
+  'linkedinbot',
+  'whatsapp',
+  'applebot',
+  'semrushbot',
+  'ahrefsbot',
+  'mj12bot',
+  'dotbot',
+  'rogerbot',
+  'seznambot',
+  'turnitinbot',
+  'slackbot',
+  'telegrambot',
+  'ia_archiver',
+  'adsbot',
+  'pingdom',
+  'lighthouse',
 ];
 
 export function isBot(): boolean {
   const userAgent = getUserAgent().toLowerCase();
-  return userAgent !== '' && BOT_PATTERNS.some(bot => userAgent.includes(bot));
+  return userAgent !== '' && BOT_PATTERNS.some((bot) => userAgent.includes(bot));
 }
 
 export function isStandalone(): boolean {
@@ -139,10 +163,7 @@ export function isStandalone(): boolean {
 }
 
 export function isPWA(): boolean {
-  return (
-    isStandalone() ||
-    readString(getDocument(), 'referrer').startsWith('android-app://')
-  );
+  return isStandalone() || readString(getDocument(), 'referrer').startsWith('android-app://');
 }
 
 export function isIframe(): boolean {
@@ -163,7 +184,7 @@ function isLocalIPv4(hostname: string): boolean {
   const match = IPV4.exec(hostname);
   if (!match) return false;
   const [a, b, c, d] = match.slice(1).map(Number) as [number, number, number, number];
-  if ([a, b, c, d].some(octet => octet > 255)) return false;
+  if ([a, b, c, d].some((octet) => octet > 255)) return false;
   return (
     a === 127 || // loopback
     a === 10 || // private 10.0.0.0/8
@@ -222,7 +243,7 @@ const FEATURE_CHECKS: Record<string, () => boolean> = {
   webassembly: hasWebAssembly,
   serviceworker: hasServiceWorkerSupport,
   notification: hasNotificationSupport,
-  geolocation: hasGeolocationSupport
+  geolocation: hasGeolocationSupport,
 };
 
 /** Checks several features at once; unknown names map to `false`. */
@@ -233,7 +254,12 @@ export function checkFeatureSupport(features: string[]): Record<string, boolean>
     const key = String(feature).toLowerCase();
     const supported = hasOwn(FEATURE_CHECKS, key) ? FEATURE_CHECKS[key]!() : false;
     // defineProperty keeps keys such as "__proto__" as plain data.
-    Object.defineProperty(support, feature, { value: supported, enumerable: true, writable: true, configurable: true });
+    Object.defineProperty(support, feature, {
+      value: supported,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
 
   return support;

@@ -1,4 +1,11 @@
-import { asObject, getNavigator, type Loose, readNumber, readString, safely } from '../internal/globals';
+import {
+  asObject,
+  getNavigator,
+  type Loose,
+  readNumber,
+  readString,
+  safely,
+} from '../internal/globals';
 
 interface ConnectionInfo {
   effectiveType?: string;
@@ -12,7 +19,9 @@ function getConnection(): Loose {
   return safely(() => {
     const nav = getNavigator();
     if (nav === undefined) return undefined;
-    return asObject(nav.connection) ?? asObject(nav.mozConnection) ?? asObject(nav.webkitConnection);
+    return (
+      asObject(nav.connection) ?? asObject(nav.mozConnection) ?? asObject(nav.webkitConnection)
+    );
   }, undefined);
 }
 
@@ -54,7 +63,7 @@ export function getConnectionInfo(): ConnectionInfo | null {
       effectiveType: connection.effectiveType,
       downlink: connection.downlink,
       rtt: connection.rtt,
-      saveData: connection.saveData
+      saveData: connection.saveData,
     }),
     null
   );

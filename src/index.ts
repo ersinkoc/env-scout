@@ -14,11 +14,4 @@ import * as network from './network';
 import * as features from './features';
 import * as utils from './utils';
 
-export {
-  runtime,
-  browser,
-  device,
-  network,
-  features,
-  utils
-};
+export { runtime, browser, device, network, features, utils };

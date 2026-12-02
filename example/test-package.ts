@@ -1,14 +1,14 @@
 // TypeScript test script for @oxog/env-scout
 // Run: npm install @oxog/env-scout typescript @types/node && npx ts-node test-package.ts
 
-import { 
-  isBrowser, 
-  isNode, 
-  getEnvironmentInfo, 
+import {
+  isBrowser,
+  isNode,
+  getEnvironmentInfo,
   isEnvironment,
   isDarkMode,
   checkFeatureSupport,
-  type EnvironmentInfo 
+  type EnvironmentInfo,
 } from '@oxog/env-scout';
 
 console.log('=== @oxog/env-scout TypeScript Test ===\n');

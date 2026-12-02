@@ -10,7 +10,7 @@ import {
   readNumber,
   readProp,
   readString,
-  safely
+  safely,
 } from '../internal/globals';
 
 interface ScreenSize {
@@ -125,20 +125,26 @@ export function getScreenSize(): ScreenSize | null {
   const doc = getDocument();
   const fromDocument = (key: 'clientWidth' | 'clientHeight'): number =>
     safely(
-      () => readNumber(asObject(doc?.documentElement), key) || readNumber(asObject(doc?.body), key) || 0,
+      () =>
+        readNumber(asObject(doc?.documentElement), key) ||
+        readNumber(asObject(doc?.body), key) ||
+        0,
       0
     );
 
   return {
     width: readNumber(win, 'innerWidth') || fromDocument('clientWidth'),
-    height: readNumber(win, 'innerHeight') || fromDocument('clientHeight')
+    height: readNumber(win, 'innerHeight') || fromDocument('clientHeight'),
   };
 }
 
 export function getOrientation(): 'portrait' | 'landscape' | null {
   if (getWindow() === undefined) return null;
 
-  const type = safely(() => readString(asObject(asObject(getGlobal('screen'))?.orientation), 'type'), '').toLowerCase();
+  const type = safely(
+    () => readString(asObject(asObject(getGlobal('screen'))?.orientation), 'type'),
+    ''
+  ).toLowerCase();
   if (type.includes('portrait')) return 'portrait';
   if (type.includes('landscape')) return 'landscape';
 

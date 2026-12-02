@@ -23,7 +23,9 @@ export function getGlobal(name: string): Loose {
 
 /** Returns the value only when it is a non-null object (or function). */
 export function asObject(value: unknown): Loose {
-  return (typeof value === 'object' && value !== null) || typeof value === 'function' ? value : undefined;
+  return (typeof value === 'object' && value !== null) || typeof value === 'function'
+    ? value
+    : undefined;
 }
 
 /** Runs a detector body; any exception thrown by host objects yields the fallback. */

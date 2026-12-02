@@ -2,7 +2,18 @@
 // and detectors must not throw even when every global getter throws.
 import assert from 'node:assert/strict';
 
-const names = ['window', 'document', 'navigator', 'self', 'location', 'screen', 'importScripts', 'Bun', 'Deno', 'EdgeRuntime'];
+const names = [
+  'window',
+  'document',
+  'navigator',
+  'self',
+  'location',
+  'screen',
+  'importScripts',
+  'Bun',
+  'Deno',
+  'EdgeRuntime',
+];
 const touched = [];
 for (const name of names) {
   Object.defineProperty(globalThis, name, {
@@ -10,7 +21,7 @@ for (const name of names) {
     get() {
       touched.push(name);
       throw new Error(`access to ${name} denied`);
-    }
+    },
   });
 }
 
@@ -22,7 +33,12 @@ assert.deepEqual(touched, [], 'globals read at import time');
 const root = modules[0];
 for (const [name, fn] of Object.entries(root)) {
   if (typeof fn !== 'function') continue;
-  const arg = name === 'isEnvironment' ? ['browser', 'node'] : name === 'checkFeatureSupport' ? ['webgl'] : undefined;
+  const arg =
+    name === 'isEnvironment'
+      ? ['browser', 'node']
+      : name === 'checkFeatureSupport'
+        ? ['webgl']
+        : undefined;
   assert.doesNotThrow(() => fn(arg), name);
 }
 assert.equal(root.getRuntimeEnvironment(), 'node');

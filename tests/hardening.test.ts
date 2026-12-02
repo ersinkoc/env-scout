@@ -15,7 +15,9 @@ type Fn = (...args: unknown[]) => unknown;
 
 const ARGS: Record<string, unknown[]> = {
   isEnvironment: [['browser', 'mobile', 'chrome', 'online', 'webgl', 'development']],
-  checkFeatureSupport: [['webgl', 'webgl2', 'canvas', 'webassembly', 'serviceworker', 'notification', 'geolocation']]
+  checkFeatureSupport: [
+    ['webgl', 'webgl2', 'canvas', 'webassembly', 'serviceworker', 'notification', 'geolocation'],
+  ],
 };
 
 const publicFunctions = Object.entries(envScout as Record<string, unknown>).filter(
@@ -32,10 +34,40 @@ describe('detectors never throw on hostile or partial hosts', () => {
     ['window shim without navigator/document (SSR)', { window: { innerWidth: 1024 } }],
     ['navigator without userAgent/platform', { window: {}, navigator: {} }],
     ['navigator getter throws, window present', { window: {}, navigator: THROWS, document: {} }],
-    ['navigator.userAgent getter throws', { navigator: Object.defineProperty({}, 'userAgent', { get: () => { throw new Error('denied'); } }) }],
-    ['window whose properties all throw', { window: new Proxy({}, { get: () => { throw new Error('denied'); }, has: () => { throw new Error('denied'); } }) }],
-    ['primitive globals (bundler shims)', { window: 1, navigator: 'x', document: true, process: 'process', screen: 0 }],
-    ['Deno without --location (location getter throws)', { Deno: { version: { deno: '1.40.0' }, build: { os: 'linux' } }, location: THROWS }]
+    [
+      'navigator.userAgent getter throws',
+      {
+        navigator: Object.defineProperty({}, 'userAgent', {
+          get: () => {
+            throw new Error('denied');
+          },
+        }),
+      },
+    ],
+    [
+      'window whose properties all throw',
+      {
+        window: new Proxy(
+          {},
+          {
+            get: () => {
+              throw new Error('denied');
+            },
+            has: () => {
+              throw new Error('denied');
+            },
+          }
+        ),
+      },
+    ],
+    [
+      'primitive globals (bundler shims)',
+      { window: 1, navigator: 'x', document: true, process: 'process', screen: 0 },
+    ],
+    [
+      'Deno without --location (location getter throws)',
+      { Deno: { version: { deno: '1.40.0' }, build: { os: 'linux' } }, location: THROWS },
+    ],
   ])('%s', (_label, stubs) => {
     simulate(stubs, () => {
       for (const [name, fn] of publicFunctions) {
@@ -54,7 +86,7 @@ describe('detectors never throw on hostile or partial hosts', () => {
         device.isRetina,
         features.isStandalone,
         features.isPWA,
-        browser.isHeadlessBrowser
+        browser.isHeadlessBrowser,
       ]) {
         expect(typeof fn(), fn.name).toBe('boolean');
       }
@@ -119,7 +151,11 @@ describe('isEnvironment / checkFeatureSupport ignore inherited keys', () => {
 describe('Cordova detection', () => {
   it('a desktop Chrome page opened from file:// is a browser, not Cordova (1.0.1 said cordova)', () => {
     simulate(
-      browserGlobals({ userAgent: UA.chromeWindows, vendor: 'Google Inc.', documentURI: 'file:///C:/site/index.html' }),
+      browserGlobals({
+        userAgent: UA.chromeWindows,
+        vendor: 'Google Inc.',
+        documentURI: 'file:///C:/site/index.html',
+      }),
       () => {
         expect(runtime.isCordova()).toBe(false);
         expect(runtime.getRuntimeEnvironment()).toBe('browser');
@@ -130,31 +166,52 @@ describe('Cordova detection', () => {
 
 describe('device classification', () => {
   it('Android tablets (no "Mobile" token) are tablets, not phones (1.0.1 said mobile)', () => {
-    simulate(browserGlobals({ userAgent: UA.chromeAndroidTablet, platform: 'Linux armv8l', maxTouchPoints: 5 }), () => {
-      expect(device.isMobile()).toBe(false);
-      expect(device.isTablet()).toBe(true);
-      expect(device.getDeviceType()).toBe('tablet');
-    });
+    simulate(
+      browserGlobals({
+        userAgent: UA.chromeAndroidTablet,
+        platform: 'Linux armv8l',
+        maxTouchPoints: 5,
+      }),
+      () => {
+        expect(device.isMobile()).toBe(false);
+        expect(device.isTablet()).toBe(true);
+        expect(device.getDeviceType()).toBe('tablet');
+      }
+    );
   });
 
   it('Android phones are mobile', () => {
-    simulate(browserGlobals({ userAgent: UA.chromeAndroidPhone, maxTouchPoints: 5, innerWidth: 412 }), () => {
-      expect(device.getDeviceType()).toBe('mobile');
-    });
+    simulate(
+      browserGlobals({ userAgent: UA.chromeAndroidPhone, maxTouchPoints: 5, innerWidth: 412 }),
+      () => {
+        expect(device.getDeviceType()).toBe('mobile');
+      }
+    );
   });
 
   it('a narrow iPad window is still a tablet', () => {
-    simulate(browserGlobals({ userAgent: UA.safariIpad, maxTouchPoints: 5, innerWidth: 744 }), () => {
-      expect(device.getDeviceType()).toBe('tablet');
-    });
+    simulate(
+      browserGlobals({ userAgent: UA.safariIpad, maxTouchPoints: 5, innerWidth: 744 }),
+      () => {
+        expect(device.getDeviceType()).toBe('tablet');
+      }
+    );
   });
 
   it('iPadOS 13+ (desktop Safari UA + touch) is an iOS tablet', () => {
-    simulate(browserGlobals({ userAgent: UA.safariMac, vendor: 'Apple Computer, Inc.', platform: 'MacIntel', maxTouchPoints: 5 }), () => {
-      expect(device.getDeviceType()).toBe('tablet');
-      expect(browser.getOS()).toBe('ios');
-      expect(browser.isMacOs()).toBe(false);
-    });
+    simulate(
+      browserGlobals({
+        userAgent: UA.safariMac,
+        vendor: 'Apple Computer, Inc.',
+        platform: 'MacIntel',
+        maxTouchPoints: 5,
+      }),
+      () => {
+        expect(device.getDeviceType()).toBe('tablet');
+        expect(browser.getOS()).toBe('ios');
+        expect(browser.isMacOs()).toBe(false);
+      }
+    );
   });
 
   it('screen.orientation.type wins over the window aspect ratio', () => {
@@ -162,9 +219,15 @@ describe('device classification', () => {
     simulate({ window: wide, screen: { orientation: { type: 'portrait-primary' } } }, () => {
       expect(device.getOrientation()).toBe('portrait');
     });
-    simulate({ window: { innerWidth: 768, innerHeight: 1024 }, screen: { orientation: { type: 'landscape-secondary' } } }, () => {
-      expect(device.getOrientation()).toBe('landscape');
-    });
+    simulate(
+      {
+        window: { innerWidth: 768, innerHeight: 1024 },
+        screen: { orientation: { type: 'landscape-secondary' } },
+      },
+      () => {
+        expect(device.getOrientation()).toBe('landscape');
+      }
+    );
     simulate({ window: wide, screen: {} }, () => {
       expect(device.getOrientation()).toBe('landscape');
     });
@@ -172,7 +235,8 @@ describe('device classification', () => {
 });
 
 describe('isLocalhost', () => {
-  const at = (hostname: string) => simulate({ window: { location: { hostname } } }, () => features.isLocalhost());
+  const at = (hostname: string) =>
+    simulate({ window: { location: { hostname } } }, () => features.isLocalhost());
 
   it('does not treat public hostnames that start with "10." or "192.168." as local (1.0.1 did)', () => {
     expect(at('10.example.com')).toBe(false);
@@ -181,7 +245,18 @@ describe('isLocalhost', () => {
   });
 
   it('accepts loopback, *.localhost and private IPv4 ranges', () => {
-    for (const host of ['localhost', 'app.localhost', '127.0.0.1', '127.1.2.3', '[::1]', '10.1.2.3', '172.16.0.1', '172.31.255.255', '192.168.1.10', '0.0.0.0']) {
+    for (const host of [
+      'localhost',
+      'app.localhost',
+      '127.0.0.1',
+      '127.1.2.3',
+      '[::1]',
+      '10.1.2.3',
+      '172.16.0.1',
+      '172.31.255.255',
+      '192.168.1.10',
+      '0.0.0.0',
+    ]) {
       expect(at(host), host).toBe(true);
     }
     for (const host of ['172.32.0.1', '8.8.8.8', 'example.com', '']) {
@@ -196,10 +271,17 @@ describe('isLocalhost', () => {
   });
 
   it('reads self.location in workers', () => {
-    simulate({ self: {}, importScripts: () => undefined, location: { protocol: 'https:', hostname: 'localhost' } }, () => {
-      expect(features.isLocalhost()).toBe(true);
-      expect(features.isHTTPS()).toBe(true);
-    });
+    simulate(
+      {
+        self: {},
+        importScripts: () => undefined,
+        location: { protocol: 'https:', hostname: 'localhost' },
+      },
+      () => {
+        expect(features.isLocalhost()).toBe(true);
+        expect(features.isHTTPS()).toBe(true);
+      }
+    );
   });
 });
 
@@ -216,20 +298,29 @@ describe('user-agent parsing', () => {
     [UA.edgeChromium, 'Google Inc.', 'edge', '120.0'],
     [UA.edgeLegacy, '', 'edge', '18.19041'],
     [UA.opera, 'Google Inc.', 'opera', '106.0'],
-    [UA.seaMonkey, '', 'unknown', '']
+    [UA.seaMonkey, '', 'unknown', ''],
   ])('%s', (userAgent, vendor, name, version) => {
     expect(parse(userAgent, vendor)).toEqual({ name, version });
   });
 
   it('Chrome/Firefox on iOS are not Safari (1.0.1 said safari)', () => {
-    simulate(browserGlobals({ userAgent: UA.chromeIos, vendor: 'Apple Computer, Inc.', platform: 'iPhone' }), () => {
-      expect(browser.isSafari()).toBe(false);
-      expect(browser.isChrome()).toBe(true);
-    });
+    simulate(
+      browserGlobals({
+        userAgent: UA.chromeIos,
+        vendor: 'Apple Computer, Inc.',
+        platform: 'iPhone',
+      }),
+      () => {
+        expect(browser.isSafari()).toBe(false);
+        expect(browser.isChrome()).toBe(true);
+      }
+    );
   });
 
   it('SeaMonkey is not Firefox (1.0.1 matched the misspelled "Seamonkey")', () => {
-    simulate(browserGlobals({ userAgent: UA.seaMonkey }), () => expect(browser.isFirefox()).toBe(false));
+    simulate(browserGlobals({ userAgent: UA.seaMonkey }), () =>
+      expect(browser.isFirefox()).toBe(false)
+    );
   });
 
   it('parses 1 MB user-agent strings in linear time (no ReDoS)', () => {
@@ -238,7 +329,7 @@ describe('user-agent parsing', () => {
       'Mozilla/5.0 ('.repeat(80_000),
       `${'1.'.repeat(500_000)}x`,
       `OPR ${'1'.repeat(1_000_000)}`,
-      `Version/${'9'.repeat(1_000_000)}`
+      `Version/${'9'.repeat(1_000_000)}`,
     ];
     for (const userAgent of hostile) {
       simulate(browserGlobals({ userAgent, vendor: 'Google Inc.', platform: 'Win32' }), () => {
@@ -258,7 +349,7 @@ describe('operating system on server runtimes', () => {
     ['darwin', 'macos'],
     ['win32', 'windows'],
     ['android', 'android'],
-    ['freebsd', 'unknown']
+    ['freebsd', 'unknown'],
   ])('Node.js without navigator (v18/v20) on %s -> %s', (platform, os) => {
     simulate({ process: { versions: { node: '20.0.0' }, platform } }, () => {
       expect(browser.getOS()).toBe(os);
@@ -287,9 +378,15 @@ describe('operating system on server runtimes', () => {
   });
 
   it('prefers the browser navigator over the host process', () => {
-    simulate({ ...browserGlobals({ userAgent: UA.safariMac, platform: 'MacIntel' }), process: { versions: { node: '20.0.0' }, platform: 'linux' } }, () => {
-      expect(browser.getOS()).toBe('macos');
-    });
+    simulate(
+      {
+        ...browserGlobals({ userAgent: UA.safariMac, platform: 'MacIntel' }),
+        process: { versions: { node: '20.0.0' }, platform: 'linux' },
+      },
+      () => {
+        expect(browser.getOS()).toBe('macos');
+      }
+    );
   });
 });
 
@@ -303,10 +400,13 @@ describe('feature probes have no lasting side effects', () => {
         return {
           getContext: () => {
             stats.contexts++;
-            return { getExtension: (name: string) => (name === 'WEBGL_lose_context' ? { loseContext: () => stats.released++ } : null) };
-          }
+            return {
+              getExtension: (name: string) =>
+                name === 'WEBGL_lose_context' ? { loseContext: () => stats.released++ } : null,
+            };
+          },
         };
-      }
+      },
     };
     return { stats, document };
   }
@@ -315,11 +415,13 @@ describe('feature probes have no lasting side effects', () => {
     const { stats, document } = countingDocument();
     const stubs: Record<string, unknown> = {
       ...browserGlobals({ userAgent: UA.chromeWindows, vendor: 'Google Inc.' }),
-      document
+      document,
     };
     (stubs.window as Record<string, unknown>).document = document;
-    (stubs.window as Record<string, unknown>).WebGLRenderingContext = function WebGLRenderingContext() {};
-    (stubs.window as Record<string, unknown>).WebGL2RenderingContext = function WebGL2RenderingContext() {};
+    (stubs.window as Record<string, unknown>).WebGLRenderingContext =
+      function WebGLRenderingContext() {};
+    (stubs.window as Record<string, unknown>).WebGL2RenderingContext =
+      function WebGL2RenderingContext() {};
 
     simulate(stubs, () => {
       for (let i = 0; i < 25; i++) {
@@ -345,11 +447,17 @@ describe('feature probes have no lasting side effects', () => {
 
   it('reports false when WebGL constructors exist but no context can be created', () => {
     const document = { createElement: () => ({ getContext: () => null }) };
-    simulate({ window: { document, WebGLRenderingContext: Object, WebGL2RenderingContext: Object }, document }, () => {
-      expect(features.hasWebGL()).toBe(false);
-      expect(features.hasWebGL2()).toBe(false);
-      expect(features.hasCanvas()).toBe(false);
-    });
+    simulate(
+      {
+        window: { document, WebGLRenderingContext: Object, WebGL2RenderingContext: Object },
+        document,
+      },
+      () => {
+        expect(features.hasWebGL()).toBe(false);
+        expect(features.hasWebGL2()).toBe(false);
+        expect(features.hasCanvas()).toBe(false);
+      }
+    );
   });
 
   it('getEnvironmentInfo performs no network, storage or permission calls', () => {
@@ -363,7 +471,7 @@ describe('feature probes have no lasting side effects', () => {
         get: (_target, key) => {
           touched.push(`${name}.${String(key)}`);
           return undefined;
-        }
+        },
       });
     const stubs = browserGlobals({ userAgent: UA.chromeWindows, vendor: 'Google Inc.' });
     Object.assign(stubs.window as object, {
@@ -371,13 +479,13 @@ describe('feature probes have no lasting side effects', () => {
       localStorage: trap('localStorage'),
       sessionStorage: trap('sessionStorage'),
       indexedDB: trap('indexedDB'),
-      XMLHttpRequest: trap('XMLHttpRequest')
+      XMLHttpRequest: trap('XMLHttpRequest'),
     });
     Object.assign(stubs.navigator as object, {
       sendBeacon: trap('sendBeacon'),
       permissions: trap('permissions'),
       geolocation: trap('geolocation'),
-      serviceWorker: trap('serviceWorker')
+      serviceWorker: trap('serviceWorker'),
     });
     simulate(stubs, () => {
       utils.getEnvironmentInfo();
@@ -394,7 +502,7 @@ describe('NODE_ENV detection', () => {
       ['prod', true, false],
       ['development', false, true],
       ['dev', false, true],
-      ['test', false, false]
+      ['test', false, false],
     ] as const) {
       simulate({ process: { env: { NODE_ENV: value } } }, () => {
         expect(features.isProduction(), value).toBe(production);
@@ -408,9 +516,15 @@ describe('NODE_ENV detection', () => {
   });
 
   it('production wins over a localhost hostname', () => {
-    simulate({ process: { env: { NODE_ENV: 'production' } }, window: { location: { hostname: 'localhost' } } }, () => {
-      expect(features.isDevelopment()).toBe(false);
-    });
+    simulate(
+      {
+        process: { env: { NODE_ENV: 'production' } },
+        window: { location: { hostname: 'localhost' } },
+      },
+      () => {
+        expect(features.isDevelopment()).toBe(false);
+      }
+    );
   });
 
   it('honours a bundler-defined process.env.NODE_ENV in a browser bundle (1.0.1 returned false)', async () => {
@@ -419,16 +533,17 @@ describe('NODE_ENV detection', () => {
     const { fileURLToPath } = await import('node:url');
     const result = await build({
       stdin: {
-        contents: "import { isProduction, isDevelopment } from './src/index'; globalThis.out = [isProduction(), isDevelopment()];",
+        contents:
+          "import { isProduction, isDevelopment } from './src/index'; globalThis.out = [isProduction(), isDevelopment()];",
         resolveDir: fileURLToPath(new URL('..', import.meta.url)),
-        loader: 'ts'
+        loader: 'ts',
       },
       bundle: true,
       write: false,
       format: 'iife',
       platform: 'browser',
       logLevel: 'silent',
-      define: { 'process.env.NODE_ENV': '"production"' }
+      define: { 'process.env.NODE_ENV': '"production"' },
     });
     const context: { out?: boolean[] } = {};
     runInNewContext(result.outputFiles[0]!.text, context);
@@ -460,8 +575,14 @@ describe('headless Chrome', () => {
       expect(browser.isHeadlessBrowser()).toBe(true);
       expect(browser.getBrowser()).toEqual({ name: 'chrome', version: '120.0' });
     });
-    simulate(browserGlobals({ userAgent: 'Mozilla/5.0 FooChrome/1.0 Safari/537.36', vendor: 'Google Inc.' }), () => {
-      expect(browser.isChrome()).toBe(false);
-    });
+    simulate(
+      browserGlobals({
+        userAgent: 'Mozilla/5.0 FooChrome/1.0 Safari/537.36',
+        vendor: 'Google Inc.',
+      }),
+      () => {
+        expect(browser.isChrome()).toBe(false);
+      }
+    );
   });
 });

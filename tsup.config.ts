@@ -7,7 +7,7 @@ const entry = {
   device: 'src/device/index.ts',
   network: 'src/network/index.ts',
   features: 'src/features/index.ts',
-  utils: 'src/utils/index.ts'
+  utils: 'src/utils/index.ts',
 };
 
 export default defineConfig([
@@ -23,7 +23,7 @@ export default defineConfig([
     minify: true,
     treeshake: true,
     keepNames: true,
-    target: 'es2020'
+    target: 'es2020',
   },
   {
     // <script src=".../dist/index.global.js"> exposes `window.EnvScout` (README "CDN" usage,
@@ -35,6 +35,6 @@ export default defineConfig([
     minify: true,
     keepNames: true,
     target: 'es2020',
-    outExtension: () => ({ js: '.global.js' })
-  }
+    outExtension: () => ({ js: '.global.js' }),
+  },
 ]);

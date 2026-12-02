@@ -42,17 +42,17 @@ export function getEnvironmentInfo(): EnvironmentInfo {
     device: {
       type: device.getDeviceType(),
       touch: device.isTouchDevice(),
-      retina: device.isRetina()
+      retina: device.isRetina(),
     },
     screen: {
       width: screenSize?.width ?? 0,
       height: screenSize?.height ?? 0,
-      orientation: device.getOrientation()
+      orientation: device.getOrientation(),
     },
     network: {
       online: network.isOnline(),
       type: network.getConnectionType(),
-      slow: network.isSlowConnection()
+      slow: network.isSlowConnection(),
     },
     features: features.checkFeatureSupport([
       'webgl',
@@ -61,14 +61,14 @@ export function getEnvironmentInfo(): EnvironmentInfo {
       'webassembly',
       'serviceworker',
       'notification',
-      'geolocation'
+      'geolocation',
     ]),
     preferences: {
       colorScheme: device.getColorScheme(),
       reducedMotion: device.prefersReducedMotion(),
       language: device.getSystemLanguage(),
-      timezone: device.getTimezone()
-    }
+      timezone: device.getTimezone(),
+    },
   };
 }
 
@@ -93,7 +93,7 @@ export function isEnvironment(conditions: string[]): boolean {
     'shared-worker': runtime.isSharedWorker,
     'service-worker': runtime.isServiceWorker,
     'edge-runtime': runtime.isEdgeRuntime,
-    
+
     // Browser
     chrome: browser.isChrome,
     firefox: browser.isFirefox,
@@ -101,14 +101,14 @@ export function isEnvironment(conditions: string[]): boolean {
     edge: browser.isEdge,
     opera: browser.isOpera,
     headless: browser.isHeadlessBrowser,
-    
+
     // OS
     macos: browser.isMacOs,
     windows: browser.isWindows,
     linux: browser.isLinux,
     ios: browser.isIos,
     android: browser.isAndroid,
-    
+
     // Device
     mobile: device.isMobile,
     tablet: device.isTablet,
@@ -120,12 +120,12 @@ export function isEnvironment(conditions: string[]): boolean {
     'large-screen': device.isLargeScreen,
     'dark-mode': device.isDarkMode,
     'light-mode': device.isLightMode,
-    
+
     // Network
     online: network.isOnline,
     offline: network.isOffline,
     'slow-connection': network.isSlowConnection,
-    
+
     // Features
     https: features.isHTTPS,
     webgl: features.hasWebGL,
@@ -138,11 +138,11 @@ export function isEnvironment(conditions: string[]): boolean {
     localhost: features.isLocalhost,
     development: features.isDevelopment,
     production: features.isProduction,
-    bot: features.isBot
+    bot: features.isBot,
   };
-  
+
   // Unknown names (including inherited keys like "constructor") are never satisfied.
-  return conditions.every(condition => {
+  return conditions.every((condition) => {
     const key = String(condition).toLowerCase();
     return hasOwn(conditionMap, key) ? conditionMap[key]!() === true : false;
   });

@@ -10,18 +10,18 @@ describe('Feature Detection', () => {
     it('should detect HTTPS connection', () => {
       Object.defineProperty(window, 'location', {
         value: { protocol: 'https:' },
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isHTTPS()).toBe(true);
     });
 
     it('should detect non-HTTPS connection', () => {
       Object.defineProperty(window, 'location', {
         value: { protocol: 'http:' },
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isHTTPS()).toBe(false);
     });
   });
@@ -29,21 +29,21 @@ describe('Feature Detection', () => {
   describe('WebGL detection', () => {
     it('should detect WebGL support', () => {
       const mockCanvas = {
-        getContext: vi.fn().mockReturnValue({})
+        getContext: vi.fn().mockReturnValue({}),
       };
       document.createElement = vi.fn().mockReturnValue(mockCanvas);
       (window as any).WebGLRenderingContext = {};
-      
+
       expect(features.hasWebGL()).toBe(true);
     });
 
     it('should detect WebGL2 support', () => {
       const mockCanvas = {
-        getContext: vi.fn().mockReturnValue({})
+        getContext: vi.fn().mockReturnValue({}),
       };
       document.createElement = vi.fn().mockReturnValue(mockCanvas);
       (window as any).WebGL2RenderingContext = {};
-      
+
       expect(features.hasWebGL2()).toBe(true);
     });
   });
@@ -51,10 +51,10 @@ describe('Feature Detection', () => {
   describe('Canvas detection', () => {
     it('should detect canvas support', () => {
       const mockCanvas = {
-        getContext: vi.fn().mockReturnValue({})
+        getContext: vi.fn().mockReturnValue({}),
       };
       document.createElement = vi.fn().mockReturnValue(mockCanvas);
-      
+
       expect(features.hasCanvas()).toBe(true);
     });
   });
@@ -62,15 +62,15 @@ describe('Feature Detection', () => {
   describe('WebAssembly detection', () => {
     it('should detect WebAssembly support', () => {
       (global as any).WebAssembly = {
-        instantiate: () => {}
+        instantiate: () => {},
       };
-      
+
       expect(features.hasWebAssembly()).toBe(true);
     });
 
     it('should detect no WebAssembly support', () => {
       (global as any).WebAssembly = undefined;
-      
+
       expect(features.hasWebAssembly()).toBe(false);
     });
   });
@@ -79,9 +79,9 @@ describe('Feature Detection', () => {
     it('should detect service worker support', () => {
       Object.defineProperty(navigator, 'serviceWorker', {
         value: {},
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.hasServiceWorkerSupport()).toBe(true);
     });
   });
@@ -89,7 +89,7 @@ describe('Feature Detection', () => {
   describe('Notification detection', () => {
     it('should detect notification support', () => {
       (window as any).Notification = {};
-      
+
       expect(features.hasNotificationSupport()).toBe(true);
     });
   });
@@ -98,9 +98,9 @@ describe('Feature Detection', () => {
     it('should detect geolocation support', () => {
       Object.defineProperty(navigator, 'geolocation', {
         value: {},
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.hasGeolocationSupport()).toBe(true);
     });
   });
@@ -109,29 +109,29 @@ describe('Feature Detection', () => {
     it('should detect search engine bots', () => {
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isBot()).toBe(true);
     });
 
     it('should not detect regular users as bots', () => {
       Object.defineProperty(navigator, 'userAgent', {
         value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isBot()).toBe(false);
     });
   });
 
   describe('PWA detection', () => {
     it('should detect PWA in standalone mode', () => {
-      window.matchMedia = vi.fn().mockImplementation(query => ({
+      window.matchMedia = vi.fn().mockImplementation((query) => ({
         matches: query === '(display-mode: standalone)',
-        media: query
+        media: query,
       }));
-      
+
       expect(features.isPWA()).toBe(true);
       expect(features.isStandalone()).toBe(true);
     });
@@ -141,13 +141,13 @@ describe('Feature Detection', () => {
     it('should detect when running in iframe', () => {
       Object.defineProperty(window, 'self', {
         value: { name: 'iframe' },
-        configurable: true
+        configurable: true,
       });
       Object.defineProperty(window, 'top', {
         value: { name: 'parent' },
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isIframe()).toBe(true);
     });
   });
@@ -156,27 +156,27 @@ describe('Feature Detection', () => {
     it('should detect localhost', () => {
       Object.defineProperty(window, 'location', {
         value: { hostname: 'localhost' },
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isLocalhost()).toBe(true);
     });
 
     it('should detect 127.0.0.1', () => {
       Object.defineProperty(window, 'location', {
         value: { hostname: '127.0.0.1' },
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isLocalhost()).toBe(true);
     });
 
     it('should detect local network IPs', () => {
       Object.defineProperty(window, 'location', {
         value: { hostname: '192.168.1.100' },
-        configurable: true
+        configurable: true,
       });
-      
+
       expect(features.isLocalhost()).toBe(true);
     });
   });
@@ -184,14 +184,14 @@ describe('Feature Detection', () => {
   describe('Environment detection', () => {
     it('should detect development environment', () => {
       process.env.NODE_ENV = 'development';
-      
+
       expect(features.isDevelopment()).toBe(true);
       expect(features.isProduction()).toBe(false);
     });
 
     it('should detect production environment', () => {
       process.env.NODE_ENV = 'production';
-      
+
       expect(features.isDevelopment()).toBe(false);
       expect(features.isProduction()).toBe(true);
     });
@@ -200,20 +200,20 @@ describe('Feature Detection', () => {
   describe('Feature support batch check', () => {
     it('should check multiple features at once', () => {
       const mockCanvas = {
-        getContext: vi.fn().mockReturnValue({})
+        getContext: vi.fn().mockReturnValue({}),
       };
       document.createElement = vi.fn().mockReturnValue(mockCanvas);
       (window as any).WebGLRenderingContext = {};
       (global as any).WebAssembly = {
-        instantiate: () => {}
+        instantiate: () => {},
       };
-      
+
       const support = features.checkFeatureSupport(['webgl', 'canvas', 'webassembly']);
-      
+
       expect(support).toEqual({
         webgl: true,
         canvas: true,
-        webassembly: true
+        webassembly: true,
       });
     });
   });

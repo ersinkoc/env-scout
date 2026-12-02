@@ -1,13 +1,13 @@
 // Test script for @oxog/env-scout
 // Run: npm install @oxog/env-scout && node test-package.cjs
 
-const { 
-  isBrowser, 
-  isNode, 
-  getEnvironmentInfo, 
+const {
+  isBrowser,
+  isNode,
+  getEnvironmentInfo,
   isEnvironment,
   getOS,
-  getBrowser 
+  getBrowser,
 } = require('@oxog/env-scout');
 
 console.log('=== @oxog/env-scout Test ===\n');
