@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Device type for user agents without a phone/tablet token (desktop-mode browsing,
+  unknown WebViews) came from the viewport width alone (`<= 768` mobile, `769-1024`
+  tablet) for any touch device. A phone turned to landscape became a tablet, a tablet
+  in landscape (wider than 1024) became a desktop, and a touchscreen laptop became
+  mobile or tablet when its window was narrowed. The shorter viewport side is used now
+  (`< 600` mobile, `600-1024` tablet), and only when the primary pointer is coarse;
+  touchscreen laptops stay desktops. The breakpoints are documented in the README.
+
 ## [1.2.1] - 2026-12-02
 
 ### Fixed

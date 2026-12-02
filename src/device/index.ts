@@ -8,6 +8,7 @@ import {
   getWindow,
   matchesMedia,
   readNumber,
+  readProp,
   readString,
   safely
 } from '../internal/globals';
@@ -41,22 +42,51 @@ function isMobileUserAgent(): boolean {
   return MOBILE_UA.test(ua);
 }
 
-function viewportWidth(): number {
-  return readNumber(getWindow(), 'innerWidth') ?? 0;
+/**
+ * Breakpoints for devices whose user agent names no phone or tablet (desktop-mode
+ * browsing, unknown WebViews). They apply to the *shorter* side of the viewport, so a
+ * device keeps its type when rotated: below 600 CSS px (Android's `sw600dp` tablet
+ * threshold) is a phone, 600-1024 (up to the 12.9" iPad Pro) a tablet, anything wider a
+ * desktop.
+ */
+const TABLET_MIN_SHORT_SIDE = 600;
+const TABLET_MAX_SHORT_SIDE = 1024;
+
+/**
+ * The primary pointer is a finger. Touchscreen laptops expose touch points but keep a
+ * fine primary pointer (trackpad or mouse), so they never count as phones or tablets.
+ * Without `matchMedia` any touch support counts.
+ */
+function isTouchPrimary(): boolean {
+  if (typeof readProp(getWindow(), 'matchMedia') === 'function') {
+    return matchesMedia('(pointer: coarse)');
+  }
+  return isTouchDevice();
+}
+
+/** Device class from the viewport size, for touch-first devices without a UA hint. */
+function viewportClass(): 'mobile' | 'tablet' | null {
+  if (!isTouchPrimary()) return null;
+  const win = getWindow();
+  const sides = [readNumber(win, 'innerWidth'), readNumber(win, 'innerHeight')].filter(
+    (side): side is number => side !== undefined && side > 0
+  );
+  if (sides.length === 0) return null;
+  const shortSide = Math.min(...sides);
+  if (shortSide < TABLET_MIN_SHORT_SIDE) return 'mobile';
+  return shortSide <= TABLET_MAX_SHORT_SIDE ? 'tablet' : null;
 }
 
 export function isMobile(): boolean {
   if (getWindow() === undefined) return false;
   if (isTabletUserAgent()) return false;
-  const width = viewportWidth();
-  return isMobileUserAgent() || (width > 0 && width <= 768 && isTouchDevice());
+  return isMobileUserAgent() || viewportClass() === 'mobile';
 }
 
 export function isTablet(): boolean {
   if (getWindow() === undefined) return false;
   if (isTabletUserAgent()) return true;
-  const width = viewportWidth();
-  return !isMobileUserAgent() && width > 768 && width <= 1024 && isTouchDevice();
+  return !isMobileUserAgent() && viewportClass() === 'tablet';
 }
 
 export function isDesktop(): boolean {

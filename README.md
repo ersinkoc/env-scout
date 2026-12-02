@@ -119,6 +119,26 @@ In browsers the OS comes from `navigator`; on server runtimes without a DOM (Nod
 | `isRetina()` | High DPI display |
 | `getDeviceType()` | Returns device type string |
 
+How phones, tablets and desktops are told apart:
+
+1. The user agent decides when it names the device: iPad, Android without `Mobile`
+   and iPadOS desktop mode (`MacIntel` with touch points) are tablets; iPhone, iPod,
+   Android with `Mobile` and other phone tokens are phones. Foldables follow their
+   browser: Chrome drops `Mobile` on an unfolded screen, so it is a tablet.
+2. Otherwise (desktop-mode browsing, unknown WebViews) only devices whose primary
+   pointer is a finger (`(pointer: coarse)`, or any touch support when `matchMedia` is
+   missing) are classified by the **shorter** side of the viewport, so rotating the
+   device does not change its type:
+
+   | Shorter viewport side | Type |
+   |---|---|
+   | < 600 px | `mobile` |
+   | 600 - 1024 px | `tablet` |
+   | > 1024 px | `desktop` |
+
+3. Everything else is `desktop`, including touchscreen laptops (their primary pointer is
+   the trackpad or mouse) at any window size.
+
 ### Screen & Display
 
 | Function | Description |
