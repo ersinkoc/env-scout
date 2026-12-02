@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
 ### Fixed
 - Device type for user agents without a phone/tablet token (desktop-mode browsing,
   unknown WebViews) came from the viewport width alone (`<= 768` mobile, `769-1024`
@@ -118,6 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tree-shakeable architecture
 - Automatic result caching for performance
 
+[1.3.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.3.0
 [1.2.1]: https://github.com/ersinkoc/env-scout/releases/tag/v1.2.1
 [1.2.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.2.0
 [1.1.0]: https://github.com/ersinkoc/env-scout/releases/tag/v1.1.0
