@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- README API tables: `getScreenSize()`, `getOrientation()`, `getSystemLanguage()`, `getTimezone()`, `getConnectionType()` and `getConnectionInfo()` were documented as always returning a value, but return `null` outside a browser (no `window`/`navigator`) or without the underlying API, as their type declarations already said. Each row now states when it is `null`; `tests/readme/readme-api-table.test.ts` checks every documented function for this.
+
 ## [1.3.1] - 2026-12-02
 
 ### Documentation

@@ -143,8 +143,8 @@ How phones, tablets and desktops are told apart:
 
 | Function | Description |
 |----------|-------------|
-| `getScreenSize()` | Returns `{ width: number, height: number }` |
-| `getOrientation()` | Returns `'portrait' \| 'landscape'` |
+| `getScreenSize()` | Returns `{ width: number, height: number }`, or `null` when there is no `window` |
+| `getOrientation()` | Returns `'portrait' \| 'landscape'`, or `null` when there is no `window` |
 | `isSmallScreen()` | Screen width < 576px |
 | `isMediumScreen()` | Screen width 576px - 1200px |
 | `isLargeScreen()` | Screen width >= 1200px |
@@ -157,8 +157,8 @@ How phones, tablets and desktops are told apart:
 | `isLightMode()` | Prefers light color scheme |
 | `prefersReducedMotion()` | Prefers reduced motion |
 | `getColorScheme()` | Returns `'dark' \| 'light' \| 'no-preference'` |
-| `getSystemLanguage()` | Returns language code |
-| `getTimezone()` | Returns user timezone |
+| `getSystemLanguage()` | Returns the language tag (e.g. `'en-US'`), or `null` when `navigator` has none |
+| `getTimezone()` | Returns the IANA time zone (e.g. `'Europe/Berlin'`), or `null` when `Intl` cannot tell |
 
 ### Network & Connection
 
@@ -166,9 +166,9 @@ How phones, tablets and desktops are told apart:
 |----------|-------------|
 | `isOnline()` | Has network connection |
 | `isOffline()` | No network connection |
-| `getConnectionType()` | Returns connection type (wifi, cellular, etc.) |
+| `getConnectionType()` | Returns connection type (wifi, cellular, etc.), or `null` without the Network Information API |
 | `isSlowConnection()` | Slow network connection |
-| `getConnectionInfo()` | Complete connection details |
+| `getConnectionInfo()` | Complete connection details, or `null` without the Network Information API |
 
 ### Feature Detection
 
